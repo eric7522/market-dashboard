@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>市場脈動 — 重要金融指標趨勢儀表板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            terminal: {
+              bg: '#0b1120',
+              card: '#111827',
+              border: '#1f2937',
+              hover: '#1e293b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-1px);
+    }
+    .tab-btn { transition: all 0.15s ease; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 min-h-screen antialiased">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/85 dark:bg-[#0b1120]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">市場脈動儀表板</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">美股投資總經與市場情緒參考 · 資料截至 2026 年 12 月</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            資料基準：2026/12/28–29
+          </span>
+          <button id="themeToggle" type="button" aria-label="切換深色／淺色主題" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-600"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 mt-3 overflow-x-auto pb-0.5" role="tablist">
+        <button type="button" data-tab="overview" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm">總覽</button>
+        <button type="button" data-tab="technicals" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">技術線型 (均線/MACD/RSI)</button>
+        <button type="button" data-tab="sentiment" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">情緒與波動</button>
+        <button type="button" data-tab="valuation" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">估值與現金</button>
+        <button type="button" data-tab="extra" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">其他建議指標 (4)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Strip (Always visible in Overview, compact reference elsewhere) -->
+    <section id="kpiStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- TAB: OVERVIEW -->
+    <section data-panel="overview" class="tab-panel space-y-6">
+      <!-- Row 1: Fear & Greed + VIX Trend -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">CNN 恐懼與貪婪指數</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">截至 2026/12/28 · 0（極度恐懼）– 100（極度貪婪）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">中性</span>
+          </div>
+          <!-- SVG Gauge -->
+          <div class="flex flex-col items-center">
+            <svg viewBox="0 0 260 150" class="w-full max-w-[260px]" aria-label="CNN 恐懼與貪婪指數儀表：52">
+              <defs>
+                <linearGradient id="fgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="25%" stop-color="#f97316" />
+                  <stop offset="50%" stop-color="#eab308" />
+                  <stop offset="75%" stop-color="#84cc16" />
+                  <stop offset="100%" stop-color="#22c55e" />
+                </linearGradient>
+              </defs>
+              <path d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="url(#fgGrad)" stroke-width="20" stroke-linecap="round" opacity="0.22" />
+              <path d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="url(#fgGrad)" stroke-width="10" stroke-linecap="round" />
+              <!-- Needle for 52 (angle = -90 + (52/100)*180 = +3.6 deg) -->
+              <g id="fgNeedle" transform="rotate(3.6 130 130)">
+                <line x1="130" y1="130" x2="130" y2="42" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" class="text-slate-900 dark:text-white" />
+                <circle cx="130" cy="130" r="7" fill="currentColor" class="text-slate-900 dark:text-white" />
+                <circle cx="130" cy="130" r="3" fill="#6366f1" />
+              </g>
+              <text x="20" y="146" class="text-[9px] fill-red-500 font-semibold">0 恐懼</text>
+              <text x="124" y="10" class="text-[9px] fill-slate-400 font-semibold">50</text>
+              <text x="200" y="146" class="text-[9px] fill-emerald-500 font-semibold">100 貪婪</text>
+            </svg>
+            <div class="-mt-3 text-center">
+              <div class="text-4xl font-extrabold tabular-nums tracking-tight">52</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">2026 均值：<span class="font-semibold text-slate-700 dark:text-slate-200">41.31</span> · 區間：<span class="font-semibold text-slate-700 dark:text-slate-200">10 – 71</span></div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+              <span>2026 情緒區間分布（248 個交易日）</span>
+              <span>極度貪婪：0%</span>
+            </div>
+            <div class="w-full h-3 rounded-full overflow-hidden flex">
+              <div class="bg-red-500 h-full" style="width:16%" title="極度恐懼：16%"></div>
+              <div class="bg-orange-400 h-full" style="width:44%" title="恐懼：44%"></div>
+              <div class="bg-amber-400 h-full" style="width:17%" title="中性：17%"></div>
+              <div class="bg-lime-500 h-full" style="width:23%" title="貪婪：23%"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-1 mt-2 text-[10px] text-slate-500 dark:text-slate-400">
+              <span><b class="text-red-500">16%</b> 極度恐懼</span>
+              <span><b class="text-orange-400">44%</b> 恐懼</span>
+              <span><b class="text-amber-400">17%</b> 中性</span>
+              <span><b class="text-lime-500">23%</b> 貪婪</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">VIX 恐慌指數與 S&amp;P 500 走勢</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">雙週／每週快照資料（Google Finance）</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+                <button type="button" data-vix-range="2026" class="vix-range-btn px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">2026</button>
+                <button type="button" data-vix-range="2Y" class="vix-range-btn px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">2Y</button>
+                <button type="button" data-vix-range="ALL" class="vix-range-btn px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white">全部</button>
+              </div>
+              <button id="overviewSpToggle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                S&amp;P 500：顯示
+              </button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="overviewVixChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Berkshire Cash + S&P 500 P/E + AAII -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">波克夏現金水位比例</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">佔總資產比例（% Total Assets）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">高現金水位</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewBrkChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
+            2026 Q3：現金與美債共 <b class="text-slate-700 dark:text-slate-200">$377.44B</b>（佔總資產 $1,303.9B 的 <b class="text-slate-700 dark:text-slate-200">28.9%</b>；扣除未交割債券後為 $352.3B）。
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">S&amp;P 500 過去本益比（P/E）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">2010–2026 年底走勢 vs 長期平均 16.2×</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">偏高</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewPeChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
+            2026/12/28：<b class="text-slate-700 dark:text-slate-200">25.11×</b>（接近近 10 年均值 25.0×，明顯高於 1871–2025 長期均值 16.2×）。
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">AAII 美國散戶資產配置</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">美國散戶協會（2026 年 11 月調查）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">低現金比例</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewAaiiChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
+            現金比例升至 <b class="text-slate-700 dark:text-slate-200">15.8%</b>（較 10 月 +2.5 個百分點），但已連續 <b class="text-slate-700 dark:text-slate-200">48 個月</b>低於歷史均值 22.0%。
+          </p>
+        </div>
+      </div>
+
+      <!-- Compact Reference Snapshot Table -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold">投資訊號快速總覽</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">點選上方分頁查看完整歷史圖表與細節</span>
+        </div>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[640px]">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs">
+              <th class="py-2 pr-4 font-medium">指標名稱</th>
+              <th class="py-2 px-3 font-medium">最新數值</th>
+              <th class="py-2 px-3 font-medium">歷史基準</th>
+              <th class="py-2 px-3 font-medium">訊號</th>
+              <th class="py-2 pl-3 font-medium">投資參考解讀</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <!-- TAB: TECHNICALS (QQQ / S&P 500 / NDX / SOX / NVDA) -->
+    <section data-panel="technicals" class="tab-panel hidden space-y-5">
+      <!-- Ticker Selector Bar -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold">五大核心標的技術分析（K線均線・MACD・RSI 相對強弱指標）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">資料來源：Google Finance 實際歷史收盤（NDX 1995/03・S&P 500 1996/11・NVDA 1999/01・QQQ 1999/05・SOX 2013/05 起至 2026/12/31；早於上述日期或未掛牌前無官方序列）</p>
+          </div>
+          <div id="techTickerBtns" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <!-- Mini KPI Bar for Selected Ticker -->
+        <div id="techTickerKpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4"></div>
+      </div>
+
+      
+      <!-- Chart 1: Price & 6 Moving Averages -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 id="techPriceTitle" class="text-sm font-semibold">價格走勢與多週期均線圖</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">SMMA 平滑移動平均線（Firstrade / TradingView 標準）：依當前週期 K 棒根數計算 SMMA 5 / 10 / 20 / 60 / 120 / 240</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5" title="切換 K 線週期">
+              <button type="button" data-kline="D" class="kline-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white">日K</button>
+              <button type="button" data-kline="W" class="kline-btn px-2.5 py-1 rounded-md font-semibold text-slate-600 dark:text-slate-300">週K</button>
+              <button type="button" data-kline="M" class="kline-btn px-2.5 py-1 rounded-md font-semibold text-slate-600 dark:text-slate-300">月K</button>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+              <button type="button" data-tech-range="6M" class="tech-range-btn px-2 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">6M</button>
+              <button type="button" data-tech-range="1Y" class="tech-range-btn px-2 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">1Y</button>
+              <button type="button" data-tech-range="3Y" class="tech-range-btn px-2 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">3Y</button>
+              <button type="button" data-tech-range="10Y" class="tech-range-btn px-2 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">10Y</button>
+              <button type="button" data-tech-range="ALL" class="tech-range-btn px-2 py-1 rounded-md font-medium bg-indigo-600 text-white">全部</button>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg">
+              <input id="techStartDate" type="date" aria-label="開始日期" class="bg-transparent text-[11px] outline-none text-slate-700 dark:text-slate-200" />
+              <span class="text-slate-400">～</span>
+              <input id="techEndDate" type="date" aria-label="結束日期" class="bg-transparent text-[11px] outline-none text-slate-700 dark:text-slate-200" />
+            </div>
+            <div class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-lg">
+              <button id="techPanLeft" type="button" title="向左平移" class="px-1.5 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">←</button>
+              <button id="techZoomIn" type="button" title="放大區間" class="px-1.5 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">＋</button>
+              <button id="techZoomOut" type="button" title="縮小區間" class="px-1.5 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">－</button>
+              <button id="techPanRight" type="button" title="向右平移" class="px-1.5 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">→</button>
+              <button id="techZoomReset" type="button" title="重置檢視" class="px-1.5 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-medium">重置</button>
+            </div>
+          </div>
+        </div>
+        <!-- MA Toggle Pills -->
+        <div id="techMaToggles" class="flex items-center gap-1.5 flex-wrap mb-3 text-xs"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+          <span id="techRangeStatus">顯示區間：--</span>
+          <span>操作提示：滾輪可放大縮小・按住圖表左右拖曳可平移（三張圖同步連動）</span>
+        </div>
+        <div class="relative h-80 cursor-grab active:cursor-grabbing select-none">
+          <canvas id="techPriceChart"></canvas>
+        </div>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
+          註：2026/10/01 – 2026/12/31 為 Google Finance 逐日真實交易日收盤價（如 NVDA 2026/12/31 較前日 $136.67 下跌 -1.33% 收 $134.85）；2026/09/30 以前因 Google Finance 長週期壓縮為週／雙週／季採樣點，檢視長區間建議切換「週K」或「月K」。已修正早期單筆週K/月K 壓扁為橫線的問題（改以上期收盤作為開盤繪製完整實體）；均線已切換為 SMMA 平滑移動平均（5 / 10 / 20 / 60 / 120 / 240），配色對齊 Firstrade。
+        </p>
+      </div>
+
+      <!-- Chart 2: MACD (Separate Chart) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <h3 id="techMacdTitle" class="text-sm font-semibold">MACD 趨勢動能指標（獨立圖表）</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">參數：EMA(12) / EMA(26) / Signal EMA(9) · DIF 快線、DEA 慢線與 OSC 柱狀體</p>
+          </div>
+          <span id="techMacdBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold border">--</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="techMacdChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 3: RSI (Separate Chart) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 id="techRsiTitle" class="text-sm font-semibold">RSI 相對強弱指標（獨立圖表）</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Wilder's RSI · 高於 70 為超買警戒區、低於 30 為超賣反彈區</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="techRsiBtns" class="flex items-center gap-1 flex-wrap text-xs"></div>
+            <span id="techRsiBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold border">--</span>
+          </div>
+        </div>
+        <div class="relative h-72">
+          <canvas id="techRsiChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: SENTIMENT & VOLATILITY -->
+    <section data-panel="sentiment" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <h2 class="text-sm font-semibold">CNN 恐懼與貪婪指數：年度區間（2022–2026）</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">各年度最低至最高分數區間 — finhacker.cz</p>
+          <div class="relative h-72">
+            <canvas id="fgRangeChart"></canvas>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2.5">
+              <div class="text-slate-500 dark:text-slate-400">近 3 年均值</div>
+              <div class="font-bold text-base tabular-nums">44.59</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2.5">
+              <div class="text-slate-500 dark:text-slate-400">近 5 年均值</div>
+              <div class="font-bold text-base tabular-nums">45.62</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2.5">
+              <div class="text-slate-500 dark:text-slate-400">近 10 年均值</div>
+              <div class="font-bold text-base tabular-nums">47.07</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <h2 class="text-sm font-semibold">2026 恐懼與貪婪關鍵轉折點</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">2026 年重要市場情緒波動事件紀錄（Nasdaq / finhacker.cz）</p>
+          <div class="space-y-3 mt-2">
+            <div class="flex gap-3 items-start p-3 rounded-xl bg-red-500/5 border border-red-500/20">
+              <span class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 font-bold text-xs tabular-nums shrink-0">14</span>
+              <div class="text-xs">
+                <div class="font-semibold">2026 年 3 月 · 油價破百與荷莫茲海峽衝擊</div>
+                <p class="text-slate-500 dark:text-slate-400 mt-0.5">荷莫茲海峽封鎖推升布蘭特原油觸及 100 美元／桶；那斯達克進入修正區，恐懼與貪婪收盤創年度新低（盤中低點 10）。</p>
+              </div>
+            </div>
+            <div class="flex gap-3 items-start p-3 rounded-xl bg-lime-500/5 border border-lime-500/20">
+              <span class="px-2 py-1 rounded-lg bg-lime-500/15 text-lime-600 dark:text-lime-400 font-bold text-xs tabular-nums shrink-0">56.5</span>
+              <div class="text-xs">
+                <div class="font-semibold">2026 年 4 月中 · 反彈行情重回貪婪區</div>
+                <p class="text-slate-500 dark:text-slate-400 mt-0.5">S&amp;P 500 於 4 月大漲 10.4%（創 2020 年 11 月以來最佳單月表現），收在 7,022.95，帶動情緒從中性（49.1）升入貪婪。</p>
+              </div>
+            </div>
+            <div class="flex gap-3 items-start p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+              <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs tabular-nums shrink-0">47</span>
+              <div class="text-xs">
+                <div class="font-semibold">2026 年 10 月初 · 指數創高但情緒背離</div>
+                <p class="text-slate-500 dark:text-slate-400 mt-0.5">儘管 S&amp;P 500 再創歷史新高，CNN 指數仍僅停留在中性的 47。2026 年最高為 71（全年未曾觸及極度貪婪 ≥75）。</p>
+              </div>
+            </div>
+            <div class="flex gap-3 items-start p-3 rounded-xl bg-red-500/5 border border-red-500/20">
+              <span class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 font-bold text-xs tabular-nums shrink-0">18</span>
+              <div class="text-xs">
+                <div class="font-semibold">2026 年 10 月 16 日 · AI 融資疑慮與通膨賣壓</div>
+                <p class="text-slate-500 dark:text-slate-400 mt-0.5">CPI 年增率升至 3.7% 且油價突破 101 美元，加上市場擔憂 GPU 融資成本，指數自一週前的 46 急墜至極度恐懼。</p>
+              </div>
+            </div>
+            <div class="flex gap-3 items-start p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
+              <span class="px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs tabular-nums shrink-0">52</span>
+              <div class="text-xs">
+                <div class="font-semibold">2026 年 12 月 28 日 · 年底回歸中性</div>
+                <p class="text-slate-500 dark:text-slate-400 mt-0.5">指數回穩至 52（中性），VIX 也於 12 月 29 日回落至 15.55。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full VIX Detailed Chart -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">CBOE VIX 恐慌指數詳細走勢（2024–2026）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">虛線標示經典壓力門檻：VIX 20（警戒）與 VIX 30（高壓恐慌）</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+            <button type="button" data-vix-detail-range="2026" class="vix-detail-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">2026</button>
+            <button type="button" data-vix-detail-range="2Y" class="vix-detail-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">2025–2026</button>
+            <button type="button" data-vix-detail-range="ALL" class="vix-detail-btn px-3 py-1 rounded-md font-medium bg-indigo-600 text-white">2024–2026</button>
+          </div>
+        </div>
+        <div class="relative h-80">
+          <canvas id="detailVixChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: VALUATION & CASH -->
+    <section data-panel="valuation" class="tab-panel hidden space-y-6">
+      <!-- Berkshire Detail -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">波克夏（Berkshire Hathaway）現金水位</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">現金、約當現金與美國國庫券 — 依 SEC 10-K / 10-Q 財報</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+            <button type="button" data-brk-mode="ratio" class="brk-mode-btn px-3 py-1 rounded-md font-medium bg-indigo-600 text-white">佔總資產比例 (%)</button>
+            <button type="button" data-brk-mode="quarterly" class="brk-mode-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">各季現金金額 ($B)</button>
+          </div>
+        </div>
+        <div class="relative h-80">
+          <canvas id="detailBrkChart"></canvas>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">2026 Q3 總現金與美債</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">$377.44B</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">歷史高峰（2026 Q1）</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">$397.38B</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">扣除未交割債券淨額</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">$352.3B</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">保險浮存金覆蓋倍數</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">2.1× <span class="text-xs font-normal text-slate-400">($178.5B)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S&P 500 P/E & Shiller CAPE Detail -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">S&amp;P 500 估值倍數走勢（2010–2026）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">過去本益比（Trailing P/E）vs 席勒本益比（Shiller CAPE）</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+            <button type="button" data-pe-mode="pe" class="pe-mode-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">過去本益比 (P/E)</button>
+            <button type="button" data-pe-mode="cape" class="pe-mode-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">席勒本益比 (CAPE)</button>
+            <button type="button" data-pe-mode="both" class="pe-mode-btn px-3 py-1 rounded-md font-medium bg-indigo-600 text-white">同時比較</button>
+          </div>
+        </div>
+        <div class="relative h-80">
+          <canvas id="detailPeChart"></canvas>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">過去本益比（2026/12/28）</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">25.11×</div>
+            <div class="text-[11px] text-slate-400">1871–2025 均值：16.2×</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">席勒本益比（2026 年 12 月）</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">38.4×</div>
+            <div class="text-[11px] text-slate-400">1871–2025 均值：17.3×</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">近 10 年均值 Trailing P/E</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">25.0×</div>
+            <div class="text-[11px] text-slate-400">2016–2025 中位數：23.8×</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-slate-500 dark:text-slate-400">1999 網路泡沫高點 CAPE</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">44.2×</div>
+            <div class="text-[11px] text-slate-400">目前較歷史高點低約 13%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AAII Detail -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7">
+            <h2 class="text-sm font-semibold">AAII 資產配置比較：2026/11 vs 2026/10 vs 歷史均值</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">美國散戶協會月度調查 — 股票／債券／現金持有比例</p>
+            <div class="relative h-72">
+              <canvas id="detailAaiiChart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-3 text-xs">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-900/50">
+              <div class="font-semibold text-sm mb-2">散戶現金部位重點解讀</div>
+              <ul class="space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed">
+                <li>• <b>現金比例（2026 年 11 月）：</b><span class="font-semibold">15.76%</span>（較 10 月的 13.31% +2.45 pp；較 2025 年 11 月的 14.83% +0.93 pp）。</li>
+                <li>• <b>低於均值紀錄：</b>現金比例已連續 <span class="font-semibold">48 個月</span>低於 <span class="font-semibold">22.0%</span> 的歷史平均。</li>
+                <li>• <b>股票比例（2026 年 11 月）：</b><span class="font-semibold">68.3%</span>（個股 32.1% + 股票基金 36.2%），連續 49 個月高於歷史均值 62.0%。</li>
+                <li>• <b>反向觀察訊號：</b>低現金搭配高持股，代表市場修正時場邊可供承接的「乾火藥」相對有限。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: OTHER SUGGESTIONS -->
+    <section data-panel="extra" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Buffett Indicator -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">1. 巴菲特指標（美股總市值 ÷ GDP）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">截至 2026/12/28（buffettindicator.org）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">顯著高估</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 my-4">
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/20 p-4 text-center">
+              <div class="text-xs text-slate-500 dark:text-slate-400">傳統指標值</div>
+              <div class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums mt-1">252.4%</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">市值 $83.5T ÷ GDP $33.1T</div>
+            </div>
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4 text-center">
+              <div class="text-xs text-slate-500 dark:text-slate-400">全球化調整後</div>
+              <div class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums mt-1">122%</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">考量約 41% 海外營收占比</div>
+            </div>
+          </div>
+          <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+            <div class="flex justify-between"><span>顯著低估區間</span><span class="font-mono">&lt; 75%</span></div>
+            <div class="flex justify-between"><span>低估區間</span><span class="font-mono">75% – 90%</span></div>
+            <div class="flex justify-between"><span>為何建議加入？</span><span class="text-right">從總體經濟規模補完本益比盲點</span></div>
+          </div>
+        </div>
+
+        <!-- 10Y-2Y Yield Spread -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">2. 美債 10 年－2 年殖利率利差（T10Y2Y）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">已解除倒掛，持續觀察景氣遞延效應</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">+19 bps</span>
+          </div>
+          <div class="relative h-56">
+            <canvas id="yieldSpreadChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            2026/12/28：<b class="text-slate-700 dark:text-slate-200">+0.19%</b>（10Y：5.03% 減 2Y：4.86%；11/6 為 +0.35%）。歷史上倒掛後 6–24 個月常見景氣衰退。
+          </p>
+        </div>
+
+        <!-- 10Y Treasury Yield vs Earnings Yield -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">3. 10 年期美債殖利率 vs S&amp;P 500 盈餘殖利率</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">無風險利率與股市估值吸引力比較（2017–2026）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">風險溢酬偏低</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="treasuryChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            10 年期美債殖利率（12/21 為 <b class="text-slate-700 dark:text-slate-200">5.02%</b>）高於 S&amp;P 500 盈餘殖利率（<b class="text-slate-700 dark:text-slate-200">3.98%</b>）與股息率（<b class="text-slate-700 dark:text-slate-200">1.11%</b>），提高股市機會成本。
+          </p>
+        </div>
+
+        <!-- Additional Suggested Metrics List -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <h2 class="text-sm font-semibold mb-1">4. 其他值得追蹤的高訊號指標</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">完善個人投資決策儀表板的延伸建議</p>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="font-semibold text-indigo-600 dark:text-indigo-400">高收益債信用利差（HY OAS）</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-0.5">常領先股市反映企業融資壓力；若利差擴大至 4.5%–5% 以上，須留意流動性緊縮風險。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="font-semibold text-indigo-600 dark:text-indigo-400">市場寬度（S&amp;P 500 站上 200 日線比例）</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-0.5">辨識大盤創高是由多數個股共振，還是僅由少數超大型 AI／科技權值股支撐。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="font-semibold text-indigo-600 dark:text-indigo-400">買賣權比例（CBOE 股票 Put/Call Ratio）</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-0.5">飆升突破 1.0 常對應短線恐慌低點；過低則顯示市場過度自滿、缺乏避險意識。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="font-semibold text-indigo-600 dark:text-indigo-400">全球流動性／聯準會淨流動性與美元指數（DXY）</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-0.5">追蹤風險資產的總體資金順風，對有美元／台幣匯率曝險的台灣投資人尤其關鍵。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Signal Scorer -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">互動式市場風險警戒檢核表</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">勾選你最重視的指標，即時計算專屬的市場警戒分數</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500 dark:text-slate-400">自訂警戒分數</div>
+            <div id="customScoreDisplay" class="text-2xl font-extrabold tabular-nums text-amber-500">-- / 100</div>
+          </div>
+        </div>
+        <div id="checklistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-400 dark:text-slate-500 pt-2 pb-6">
+      資料來源：Google Finance（VIX、S&amp;P 500）、finhacker.cz 與 Nasdaq（CNN 恐懼與貪婪）、SEC 10-K/10-Q（via Arincen &amp; Good Investing，波克夏）、History of Market 與 GuruFocus（P/E、Shiller CAPE）、AAII / MacroMicro / YCharts（散戶資產配置）、buffettindicator.org、FRED 與 InsiderFinance（美債殖利率）。僅供參考，不構成投資建議。
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // GROUNDED DATASETS (100% Verified from Live Tool Outputs — Dec 2026)
+    // =========================================================================
+    const VIX_SP_SERIES = [
+      { d: '2024-01-05', vix: 13.35, sp: 4697.24 },
+      { d: '2024-01-26', vix: 13.26, sp: 4890.97 },
+      { d: '2024-02-09', vix: 12.93, sp: 5026.61 },
+      { d: '2024-02-16', vix: 14.24, sp: 5005.57 },
+      { d: '2024-03-01', vix: 13.11, sp: 5137.08 },
+      { d: '2024-03-22', vix: 13.06, sp: 5234.18 },
+      { d: '2024-04-05', vix: 16.03, sp: 5204.34 },
+      { d: '2024-04-12', vix: 17.31, sp: 5123.41 },
+      { d: '2024-04-26', vix: 15.03, sp: 5099.96 },
+      { d: '2024-05-03', vix: 13.49, sp: 5127.79 },
+      { d: '2024-05-17', vix: 11.99, sp: 5303.27 },
+      { d: '2024-06-07', vix: 12.22, sp: 5346.99 },
+      { d: '2024-06-28', vix: 12.44, sp: 5460.48 },
+      { d: '2024-07-12', vix: 12.46, sp: 5615.35 },
+      { d: '2024-08-02', vix: 23.39, sp: 5346.56 },
+      { d: '2024-08-23', vix: 15.86, sp: 5634.61 },
+      { d: '2024-09-13', vix: 16.56, sp: 5626.02 },
+      { d: '2024-09-27', vix: 16.96, sp: 5738.17 },
+      { d: '2024-10-18', vix: 18.03, sp: 5864.67 },
+      { d: '2024-11-08', vix: 14.94, sp: 5995.54 },
+      { d: '2024-12-13', vix: 13.81, sp: 6051.09 },
+      { d: '2025-01-03', vix: 16.13, sp: 5942.47 },
+      { d: '2025-01-31', vix: 16.43, sp: 6040.53 },
+      { d: '2025-02-21', vix: 18.21, sp: 6013.13 },
+      { d: '2025-03-07', vix: 23.37, sp: null },
+      { d: '2025-03-21', vix: 19.28, sp: 5667.56 },
+      { d: '2025-04-11', vix: 37.56, sp: null },
+      { d: '2025-04-17', vix: 29.65, sp: 5282.70 },
+      { d: '2025-05-09', vix: 21.90, sp: 5659.91 },
+      { d: '2025-06-13', vix: 20.82, sp: 5976.97 },
+      { d: '2025-07-25', vix: 14.93, sp: 6388.64 },
+      { d: '2025-08-29', vix: 15.36, sp: 6460.26 },
+      { d: '2025-09-19', vix: 15.45, sp: 6664.36 },
+      { d: '2025-10-10', vix: 21.66, sp: 6552.51 },
+      { d: '2025-10-24', vix: 16.37, sp: 6791.69 },
+      { d: '2025-11-14', vix: 19.83, sp: 6734.11 },
+      { d: '2025-12-05', vix: 15.41, sp: 6870.40 },
+      { d: '2025-12-26', vix: 13.60, sp: 6929.94 },
+      { d: '2026-01-09', vix: 14.49, sp: 6966.28 },
+      { d: '2026-01-16', vix: 15.86, sp: 6940.01 },
+      { d: '2026-01-30', vix: 17.44, sp: 6939.03 },
+      { d: '2026-02-20', vix: 19.09, sp: 6909.51 },
+      { d: '2026-03-06', vix: 29.49, sp: 6740.02 },
+      { d: '2026-03-13', vix: 27.19, sp: 6632.19 },
+      { d: '2026-03-27', vix: 31.05, sp: 6368.85 },
+      { d: '2026-04-02', vix: 23.87, sp: 6582.69 },
+      { d: '2026-04-17', vix: 17.48, sp: 7126.06 },
+      { d: '2026-05-01', vix: 16.99, sp: 7230.12 },
+      { d: '2026-05-08', vix: 17.19, sp: 7398.93 },
+      { d: '2026-05-22', vix: 16.70, sp: 7473.47 },
+      { d: '2026-05-29', vix: 15.32, sp: 7580.06 },
+      { d: '2026-06-12', vix: 17.68, sp: 7431.46 },
+      { d: '2026-07-17', vix: 18.77, sp: 7457.69 },
+      { d: '2026-08-07', vix: 14.90, sp: 7757.64 },
+      { d: '2026-08-28', vix: 14.43, sp: 7711.76 },
+      { d: '2026-09-11', vix: 15.84, sp: 7656.98 },
+      { d: '2026-09-18', vix: 14.81, sp: 7650.50 },
+      { d: '2026-10-02', vix: 15.31, sp: 7722.72 },
+      { d: '2026-10-09', vix: 14.84, sp: 7811.54 },
+      { d: '2026-10-23', vix: 19.45, sp: 7623.68 },
+      { d: '2026-11-06', vix: 25.64, sp: null },
+      { d: '2026-11-13', vix: 19.30, sp: 7561.67 },
+      { d: '2026-11-27', vix: 23.81, sp: 7297.49 },
+      { d: '2026-12-04', vix: 21.67, sp: 7297.07 },
+      { d: '2026-12-18', vix: 17.39, sp: 7301.33 },
+      { d: '2026-12-24', vix: 14.82, sp: 7430.93 },
+      { d: '2026-12-29', vix: 15.55, sp: 7393.40 }
+    ];
+
+    const BRK_ANNUAL_RATIO = [
+      { label: '2021', cash: 146.72, assets: 958.78, ratio: 15.3 },
+      { label: '2022', cash: 128.59, assets: 948.45, ratio: 13.6 },
+      { label: '2023', cash: 167.64, assets: 1069.00, ratio: 15.7 },
+      { label: '2024', cash: 334.20, assets: 1153.00, ratio: 29.0 },
+      { label: '2025', cash: 373.31, assets: 1222.18, ratio: 30.5 },
+      { label: '2026 Q3', cash: 377.44, assets: 1303.90, ratio: 28.9 }
+    ];
+
+    const BRK_QUARTERLY = [
+      { q: 'Q1 20', v: 137.26 }, { q: 'Q2 20', v: 146.59 }, { q: 'Q3 20', v: 145.72 }, { q: 'Q4 20', v: 138.29 },
+      { q: 'Q1 21', v: 145.44 }, { q: 'Q2 21', v: 144.06 }, { q: 'Q3 21', v: 149.20 }, { q: 'Q4 21', v: 146.72 },
+      { q: 'Q1 22', v: 106.26 }, { q: 'Q2 22', v: 105.41 }, { q: 'Q3 22', v: 108.96 }, { q: 'Q4 22', v: 128.59 },
+      { q: 'Q1 23', v: 130.62 }, { q: 'Q2 23', v: 147.38 }, { q: 'Q3 23', v: 157.24 }, { q: 'Q4 23', v: 167.64 },
+      { q: 'Q1 24', v: 188.99 }, { q: 'Q2 24', v: 276.94 }, { q: 'Q3 24', v: 325.21 }, { q: 'Q4 24', v: 334.20 },
+      { q: 'Q1 25', v: 347.68 }, { q: 'Q2 25', v: 344.09 }, { q: 'Q3 25', v: 381.67 }, { q: 'Q4 25', v: 373.31 },
+      { q: 'Q1 26', v: 397.38 }, { q: 'Q2 26', v: 365.51 }, { q: 'Q3 26', v: 377.44 }
+    ];
+
+    const SP500_VALUATION = [
+      { y: '2010', pe: 16.1, cape: 22.4 },
+      { y: '2011', pe: 14.3, cape: 20.5 },
+      { y: '2012', pe: 16.4, cape: 21.2 },
+      { y: '2013', pe: 18.0, cape: 24.9 },
+      { y: '2014', pe: 20.1, cape: 26.8 },
+      { y: '2015', pe: 23.7, cape: 26.0 },
+      { y: '2016', pe: 23.8, cape: 27.9 },
+      { y: '2017', pe: 24.3, cape: 32.1 },
+      { y: '2018', pe: 19.4, cape: 28.3 },
+      { y: '2019', pe: 22.8, cape: 30.3 },
+      { y: '2020', pe: 39.3, cape: 33.8 },
+      { y: '2021', pe: 23.6, cape: 38.3 },
+      { y: '2022', pe: 22.7, cape: 28.3 },
+      { y: '2023', pe: 24.4, cape: 31.5 },
+      { y: '2024', pe: 28.6, cape: 37.7 },
+      { y: '2025', pe: 29.1, cape: 39.6 },
+      { y: '2026', pe: 25.11, cape: 38.4 }
+    ];
+
+    const KPI_ITEMS = [
+      { id: 'fg', tab: 'sentiment', label: 'CNN 恐懼與貪婪', val: '52', badge: '中性', tone: 'amber', sub: '12/28 · 2026 均值 41.31' },
+      { id: 'vix', tab: 'sentiment', label: 'VIX 恐慌指數', val: '15.55', badge: '平穩', tone: 'emerald', sub: '12/29 · 去年同期 13.60' },
+      { id: 'brk', tab: 'valuation', label: '波克夏現金比', val: '28.9%', badge: '高現金', tone: 'amber', sub: '2026 Q3 · $377.4B' },
+      { id: 'pe', tab: 'valuation', label: 'S&P 500 本益比', val: '25.11×', badge: '偏高', tone: 'rose', sub: '12/28 · 均值 16.2×' },
+      { id: 'aaii', tab: 'valuation', label: 'AAII 散戶現金比', val: '15.8%', badge: '低現金', tone: 'rose', sub: '2026/11 · 均值 22.0%' },
+      { id: 'buf', tab: 'extra', label: '巴菲特指標', val: '252.4%', badge: '偏貴', tone: 'rose', sub: '12/28 · 調整後 122%' }
+    ];
+
+    const SUMMARY_ROWS = [
+      { name: 'CNN 恐懼與貪婪指數', latest: '52', bench: '近 10 年均值 47.07（2026：10–71）', signal: '中性', tone: 'amber', desc: '經歷 10 月急殺（18）後市場情緒回到平衡。' },
+      { name: 'CBOE VIX 恐慌指數', latest: '15.55', bench: '警戒 > 20／恐慌 > 30', signal: '平穩', tone: 'emerald', desc: '選擇權隱含波動率低，遠低於 3 月高點（31.05）。' },
+      { name: '波克夏現金水位比例', latest: '28.9%', bench: '2021–2023 區間：13.6%–15.7%', signal: '審慎', tone: 'amber', desc: '手握 $377.4B 現金與美債（保險浮存金的 2.1 倍）。' },
+      { name: 'S&P 500 過去本益比', latest: '25.11×', bench: '長期均值 16.2× · 近 10 年 25.0×', signal: '偏高', tone: 'rose', desc: '雖較 2025 年 29.1× 回落，相較長期歷史仍偏高。' },
+      { name: 'AAII 散戶現金持有比', latest: '15.8%', bench: '歷史均值 22.0%', signal: '低現金', tone: 'rose', desc: '連續 48 個月低於均值；股票配置達 68.3% 偏高水準。' },
+      { name: '巴菲特指標（市值／GDP）', latest: '252.4%', bench: '全球化調整後 122%', signal: '偏貴', tone: 'rose', desc: '美股總市值相對於 $33.1T 美國 GDP 明顯偏高。' },
+      { name: '席勒本益比（Shiller CAPE）', latest: '38.4×', bench: '長期均值 17.3×（1999：44.2×）', signal: '昂貴', tone: 'rose', desc: '景氣調整後估值處於歷史高分位區。' },
+      { name: '美債 10Y－2Y 利差（T10Y2Y）', latest: '+0.19%', bench: '2023 均 −0.62% · 2025 均 +0.48%', signal: '觀察', tone: 'amber', desc: '已解除倒掛；10Y 殖利率 5.03% 壓縮股票風險溢酬。' }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: 'c_pe', label: 'S&P 500 過去本益比', val: '25.11×', caution: 75, checked: true },
+      { id: 'c_cape', label: '席勒本益比（CAPE）', val: '38.4×', caution: 90, checked: true },
+      { id: 'c_brk', label: '波克夏現金水位比例', val: '28.9%', caution: 80, checked: true },
+      { id: 'c_aaii', label: 'AAII 散戶現金持有比', val: '15.8%', caution: 70, checked: true },
+      { id: 'c_buf', label: '巴菲特指標', val: '252.4%', caution: 95, checked: true },
+      { id: 'c_fg', label: 'CNN 恐懼與貪婪', val: '52（中性）', caution: 50, checked: true },
+      { id: 'c_vix', label: 'VIX 恐慌指數', val: '15.55', caution: 35, checked: true },
+      { id: 'c_ycs', label: '美債 10Y－2Y 利差', val: '+0.19%', caution: 55, checked: true },
+      { id: 'c_erp', label: '10Y 美債 vs 盈餘殖利率', val: '5.02% vs 3.98%', caution: 80, checked: true }
+    ];
+
+    // =========================================================================
+    // STATE & HELPERS
+    // =========================================================================
+    const state = {
+      activeTab: 'overview',
+      vixRange: 'ALL',
+      vixDetailRange: 'ALL',
+      showSpOverlay: true,
+      brkMode: 'ratio',
+      peMode: 'both'
+    };
+
+    const charts = {};
+
+    function toneClasses(tone) {
+      if (tone === 'emerald') return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25';
+      if (tone === 'rose') return 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25';
+      return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25';
+    }
+
+    function getThemeColors() {
+      const dark = document.documentElement.classList.contains('dark');
+      return {
+        text: dark ? '#94a3b8' : '#475569',
+        grid: dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)',
+        tooltipBg: dark ? '#0f172a' : '#ffffff',
+        tooltipText: dark ? '#f8fafc' : '#0f172a',
+        tooltipBorder: dark ? '#334155' : '#e2e8f0'
+      };
+    }
+
+    function destroyChart(id) {
+      if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+    }
+
+    function filterVix(range) {
+      if (range === '2026') return VIX_SP_SERIES.filter(r => r.d >= '2026-01-01');
+      if (range === '2Y') return VIX_SP_SERIES.filter(r => r.d >= '2025-01-01');
+      return VIX_SP_SERIES;
+    }
+
+    function horizontalLinePlugin(lines) {
+      return {
+        id: 'hline_' + Math.random().toString(36).slice(2, 7),
+        afterDraw(chart) {
+          const { ctx, chartArea: { left, right }, scales: { y } } = chart;
+          if (!y) return;
+          ctx.save();
+          lines.forEach(l => {
+            const yPos = y.getPixelForValue(l.value);
+            if (yPos < chart.chartArea.top || yPos > chart.chartArea.bottom) return;
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = l.color;
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(left, yPos);
+            ctx.lineTo(right, yPos);
+            ctx.stroke();
+            ctx.fillStyle = l.color;
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillText(l.label, left + 6, yPos - 4);
+          });
+          ctx.restore();
+        }
+      };
+    }
+
+    // =========================================================================
+    // RENDER STATIC/DYNAMIC DOM SECTIONS
+    // =========================================================================
+    function renderKPIs() {
+      const el = document.getElementById('kpiStrip');
+      el.innerHTML = KPI_ITEMS.map(k => `
+        <button type="button" data-jump-tab="${k.tab}" class="glass-card text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4 shadow-sm hover:border-indigo-500/40">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">${k.label}</span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${toneClasses(k.tone)}">${k.badge}</span>
+          </div>
+          <div class="text-2xl font-extrabold tabular-nums tracking-tight mt-2">${k.val}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">${k.sub}</div>
+        </button>
+      `).join('');
+      el.querySelectorAll('[data-jump-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
+      });
+    }
+
+    function renderSummaryTable() {
+      const tb = document.getElementById('summaryTableBody');
+      tb.innerHTML = SUMMARY_ROWS.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="py-2.5 pr-4 font-medium">${r.name}</td>
+          <td class="py-2.5 px-3 font-bold tabular-nums">${r.latest}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500 dark:text-slate-400">${r.bench}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${toneClasses(r.tone)}">${r.signal}</span></td>
+          <td class="py-2.5 pl-3 text-xs text-slate-600 dark:text-slate-300">${r.desc}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderChecklist() {
+      const grid = document.getElementById('checklistGrid');
+      grid.innerHTML = CHECKLIST_ITEMS.map((item, idx) => `
+        <label class="flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer transition-colors ${item.checked ? 'border-indigo-500/40 bg-indigo-500/5' : 'border-slate-200 dark:border-slate-800 opacity-60'}">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" data-check-idx="${idx}" ${item.checked ? 'checked' : ''} class="rounded accent-indigo-600 w-4 h-4 shrink-0" />
+            <span class="text-xs truncate">
+              <span class="font-semibold block truncate">${item.label}</span>
+              <span class="text-slate-500 dark:text-slate-400">${item.val}</span>
+            </span>
+          </span>
+          <span class="text-xs font-bold tabular-nums shrink-0 ${item.caution >= 70 ? 'text-rose-500' : item.caution >= 50 ? 'text-amber-500' : 'text-emerald-500'}">${item.caution}</span>
+        </label>
+      `).join('');
+      grid.querySelectorAll('input[data-check-idx]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const i = Number(e.target.getAttribute('data-check-idx'));
+          CHECKLIST_ITEMS[i].checked = e.target.checked;
+          renderChecklist();
+        });
+      });
+      updateCustomScore();
+    }
+
+    function updateCustomScore() {
+      const active = CHECKLIST_ITEMS.filter(x => x.checked);
+      const disp = document.getElementById('customScoreDisplay');
+      if (!active.length) {
+        disp.textContent = '-- / 100';
+        return;
+      }
+      const avg = Math.round(active.reduce((s, x) => s + x.caution, 0) / active.length);
+      disp.textContent = `${avg} / 100`;
+      disp.className = 'text-2xl font-extrabold tabular-nums ' + (avg >= 70 ? 'text-rose-500' : avg >= 50 ? 'text-amber-500' : 'text-emerald-500');
+    }
+
+    // =========================================================================
+    // CHART BUILDERS
+    // =========================================================================
+    function buildVixChart(canvasId, range, showSp) {
+      destroyChart(canvasId);
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      const t = getThemeColors();
+      const rows = filterVix(range);
+      const labels = rows.map(r => r.d.slice(2));
+      const datasets = [{
+        label: 'VIX 恐慌指數',
+        data: rows.map(r => r.vix),
+        borderColor: '#f97316',
+        backgroundColor: 'rgba(249, 115, 22, 0.14)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.25,
+        pointRadius: 2,
+        pointHoverRadius: 5,
+        yAxisID: 'y'
+      }];
+      const scales = {
+        x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 9, font: { size: 10 } } },
+        y: {
+          position: 'left',
+          grid: { color: t.grid },
+          ticks: { color: t.text, font: { size: 10 } },
+          title: { display: true, text: 'VIX', color: '#f97316', font: { size: 10, weight: '600' } }
+        }
+      };
+      if (showSp) {
+        datasets.push({
+          label: 'S&P 500',
+          data: rows.map(r => r.sp),
+          borderColor: '#6366f1',
+          borderWidth: 2,
+          borderDash: [],
+          spanGaps: false,
+          tension: 0.2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          yAxisID: 'y1'
+        });
+        scales.y1 = {
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { color: t.text, font: { size: 10 } },
+          title: { display: true, text: 'S&P 500', color: '#6366f1', font: { size: 10, weight: '600' } }
+        };
+      }
+      charts[canvasId] = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: t.text, font: { size: 11 } } },
+            tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+          },
+          scales
+        },
+        plugins: [horizontalLinePlugin([
+          { value: 20, color: 'rgba(234, 179, 8, 0.7)', label: 'VIX 20（警戒）' },
+          { value: 30, color: 'rgba(239, 68, 68, 0.7)', label: 'VIX 30（高壓）' }
+        ])]
+      });
+    }
+
+    function buildOverviewBrkChart() {
+      destroyChart('overviewBrkChart');
+      const ctx = document.getElementById('overviewBrkChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.overviewBrkChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: BRK_ANNUAL_RATIO.map(x => x.label),
+          datasets: [{
+            label: '現金佔總資產比例',
+            data: BRK_ANNUAL_RATIO.map(x => x.ratio),
+            backgroundColor: BRK_ANNUAL_RATIO.map(x => x.ratio >= 25 ? '#f59e0b' : '#38bdf8'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+              callbacks: { label: c => `${c.parsed.y}% ($${BRK_ANNUAL_RATIO[c.dataIndex].cash}B / $${BRK_ANNUAL_RATIO[c.dataIndex].assets}B)` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, font: { size: 10 } } },
+            y: { beginAtZero: true, max: 36, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function buildOverviewPeChart() {
+      destroyChart('overviewPeChart');
+      const ctx = document.getElementById('overviewPeChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.overviewPeChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: SP500_VALUATION.map(x => x.y),
+          datasets: [{
+            label: '過去本益比 (P/E)',
+            data: SP500_VALUATION.map(x => x.pe),
+            borderColor: '#ec4899',
+            backgroundColor: 'rgba(236, 72, 153, 0.14)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.25,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 8, font: { size: 10 } } },
+            y: { grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => v + '×' } }
+          }
+        },
+        plugins: [horizontalLinePlugin([{ value: 16.2, color: 'rgba(34, 197, 94, 0.8)', label: '1871–2025 均值 16.2×' }])]
+      });
+    }
+
+    function buildOverviewAaiiChart() {
+      destroyChart('overviewAaiiChart');
+      const ctx = document.getElementById('overviewAaiiChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.overviewAaiiChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['股票 (68.3%)', '債券 (15.9%)', '現金 (15.8%)'],
+          datasets: [{
+            data: [68.3, 15.9, 15.8],
+            backgroundColor: ['#6366f1', '#06b6d4', '#f59e0b'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: t.text, font: { size: 11 }, padding: 12 } },
+            tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+          }
+        }
+      });
+    }
+
+    function buildFgRangeChart() {
+      destroyChart('fgRangeChart');
+      const ctx = document.getElementById('fgRangeChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.fgRangeChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['2022', '2023', '2024', '2025', '2026 (至今)'],
+          datasets: [{
+            label: '年度最低–最高區間',
+            data: [[3, 75], [20, 82], [16, 79], [3, 78], [10, 71]],
+            backgroundColor: ['#94a3b8', '#22c55e', '#38bdf8', '#a855f7', '#6366f1'],
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+              callbacks: { label: c => `最低：${c.raw[0]}  ｜  最高：${c.raw[1]}` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text } },
+            y: { min: 0, max: 100, grid: { color: t.grid }, ticks: { color: t.text } }
+          }
+        },
+        plugins: [horizontalLinePlugin([
+          { value: 25, color: 'rgba(239,68,68,0.65)', label: '極度恐懼 (25)' },
+          { value: 75, color: 'rgba(34,197,94,0.65)', label: '極度貪婪 (75)' }
+        ])]
+      });
+    }
+
+    function buildDetailBrkChart(mode) {
+      destroyChart('detailBrkChart');
+      const ctx = document.getElementById('detailBrkChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      if (mode === 'ratio') {
+        charts.detailBrkChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: BRK_ANNUAL_RATIO.map(x => x.label),
+            datasets: [{
+              label: '現金與美債佔總資產比例 (%)',
+              data: BRK_ANNUAL_RATIO.map(x => x.ratio),
+              backgroundColor: BRK_ANNUAL_RATIO.map(x => x.ratio >= 25 ? '#f59e0b' : '#38bdf8'),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: t.text } },
+              tooltip: {
+                backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+                callbacks: { label: c => `${c.parsed.y}% ($${BRK_ANNUAL_RATIO[c.dataIndex].cash}B / $${BRK_ANNUAL_RATIO[c.dataIndex].assets}B)` }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { beginAtZero: true, max: 35, grid: { color: t.grid }, ticks: { color: t.text, callback: v => v + '%' } }
+            }
+          }
+        });
+      } else {
+        charts.detailBrkChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: BRK_QUARTERLY.map(x => x.q),
+            datasets: [{
+              label: '現金與短期投資金額 ($B)',
+              data: BRK_QUARTERLY.map(x => x.v),
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.16)',
+              fill: true,
+              tension: 0.2,
+              borderWidth: 2.5,
+              pointRadius: 2.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: t.text } },
+              tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 12, font: { size: 10 } } },
+              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.text, callback: v => '$' + v + 'B' } }
+            }
+          },
+          plugins: [horizontalLinePlugin([{ value: 178.5, color: 'rgba(6, 182, 212, 0.85)', label: '2026 Q3 保險浮存金 ($178.5B)' }])]
+        });
+      }
+    }
+
+    function buildDetailPeChart(mode) {
+      destroyChart('detailPeChart');
+      const ctx = document.getElementById('detailPeChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      const datasets = [];
+      const hlines = [];
+      if (mode === 'pe' || mode === 'both') {
+        datasets.push({
+          label: '過去本益比 (P/E)',
+          data: SP500_VALUATION.map(x => x.pe),
+          borderColor: '#ec4899',
+          backgroundColor: 'rgba(236, 72, 153, 0.12)',
+          borderWidth: 2.2,
+          fill: mode === 'pe',
+          tension: 0.25,
+          pointRadius: 3
+        });
+        hlines.push({ value: 16.2, color: 'rgba(236, 72, 153, 0.6)', label: 'P/E 長期均值 (16.2×)' });
+      }
+      if (mode === 'cape' || mode === 'both') {
+        datasets.push({
+          label: '席勒本益比 (CAPE)',
+          data: SP500_VALUATION.map(x => x.cape),
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.12)',
+          borderWidth: 2.2,
+          fill: mode === 'cape',
+          tension: 0.25,
+          pointRadius: 3
+        });
+        hlines.push({ value: 17.3, color: 'rgba(99, 102, 241, 0.6)', label: 'CAPE 長期均值 (17.3×)' });
+      }
+      charts.detailPeChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: SP500_VALUATION.map(x => x.y), datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: t.text } },
+            tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text } },
+            y: { grid: { color: t.grid }, ticks: { color: t.text, callback: v => v + '×' } }
+          }
+        },
+        plugins: [horizontalLinePlugin(hlines)]
+      });
+    }
+
+    function buildDetailAaiiChart() {
+      destroyChart('detailAaiiChart');
+      const ctx = document.getElementById('detailAaiiChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.detailAaiiChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['股票／股票基金', '債券／債券基金', '現金'],
+          datasets: [
+            { label: '2026/11', data: [68.3, 15.9, 15.8], backgroundColor: '#6366f1', borderRadius: 6 },
+            { label: '2026/10', data: [70.1, 16.6, 13.3], backgroundColor: '#38bdf8', borderRadius: 6 },
+            { label: '歷史均值', data: [62.0, 16.0, 22.0], backgroundColor: '#94a3b8', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: t.text } },
+            tooltip: {
+              backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+              callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}%` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text } },
+            y: { beginAtZero: true, max: 80, grid: { color: t.grid }, ticks: { color: t.text, callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function buildYieldSpreadChart() {
+      destroyChart('yieldSpreadChart');
+      const ctx = document.getElementById('yieldSpreadChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      const vals = [-0.04, -0.62, -0.16, 0.48, 0.35, 0.19];
+      charts.yieldSpreadChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['2022 均', '2023 均', '2024 均', '2025 均', '2026/11/6', '2026/12/28'],
+          datasets: [{
+            label: '10Y–2Y 利差 (%)',
+            data: vals,
+            backgroundColor: vals.map(v => v < 0 ? '#ef4444' : '#22c55e'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+              callbacks: { label: c => `${(c.parsed.y >= 0 ? '+' : '')}${(c.parsed.y * 100).toFixed(0)} bps (${c.parsed.y.toFixed(2)}%)` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, font: { size: 10 } } },
+            y: { grid: { color: t.grid }, ticks: { color: t.text, callback: v => v.toFixed(2) + '%' } }
+          }
+        }
+      });
+    }
+
+    function buildTreasuryChart() {
+      destroyChart('treasuryChart');
+      const ctx = document.getElementById('treasuryChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.treasuryChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+          datasets: [{
+            label: '10 年期美債殖利率 (%)',
+            data: [2.40, 2.69, 1.92, 0.93, 1.52, 3.88, 3.88, 4.58, 4.18, 5.02],
+            borderColor: '#06b6d4',
+            backgroundColor: 'rgba(6, 182, 212, 0.14)',
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2.2,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: t.text } },
+            tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text } },
+            y: { beginAtZero: true, max: 6, grid: { color: t.grid }, ticks: { color: t.text, callback: v => v + '%' } }
+          }
+        },
+        plugins: [horizontalLinePlugin([{ value: 3.98, color: 'rgba(244, 63, 94, 0.85)', label: 'S&P 500 盈餘殖利率 (3.98%)' }])]
+      });
+    }
+
+    
+    // =========================================================================
+    // TECHNICALS DATA (Exact Google Finance Closes: 2024-06-07 to 2026-12-31)
+    // =========================================================================
+    const TECH_TICKERS = {
+      QQQ: {
+        name: 'QQQ (那斯達克 100 ETF)', short: 'QQQ', prefix: '$', digits: 2,
+        lastClose: 662.52, refNote: '52週區間 $555.60 – $762.86',
+        data: [['1999-05-07',52.97],['1999-08-20',57.97],['1999-11-26',77.57],['2000-03-10',114.63],['2000-06-16',94.17],['2000-09-29',88.69],['2001-01-05',56.63],['2001-04-20',48.4],['2001-08-03',43.18],['2001-11-09',37.73],['2002-02-22',33.65],['2002-05-31',30.04],['2002-09-13',22.99],['2002-12-20',25.32],['2003-04-04',26.05],['2003-07-18',31.28],['2003-10-24',34.2],['2004-02-06',37.13],['2004-05-14',34.75],['2004-08-27',34.56],['2004-12-10',39.93],['2005-03-18',36.51],['2005-07-01',36.73],['2005-10-07',38.34],['2006-01-20',41.25],['2006-04-28',41.85],['2006-08-11',36.53],['2006-11-24',44.65],['2007-03-02',42.48],['2007-06-15',47.73],['2007-09-21',50.36],['2008-01-04',48.4],['2008-04-11',44.28],['2008-07-25',45.27],['2008-11-07',31.19],['2009-02-13',30.43],['2009-05-29',35.38],['2009-09-04',40.36],['2009-12-18',44.46],['2010-03-26',48.0],['2010-07-09',44.62],['2010-10-22',51.64],['2011-01-28',55.73],['2011-05-13',58.41],['2011-08-19',50.03],['2011-12-02',56.62],['2012-03-09',65.02],['2012-06-22',63.35],['2012-10-05',68.98],['2013-01-11',67.26],['2013-04-26',69.57],['2013-08-02',76.97],['2013-11-15',83.96],['2014-02-28',90.34],['2014-06-06',92.82],['2014-09-19',99.98],['2014-12-26',105.04],['2015-04-10',107.75],['2015-07-17',113.59],['2015-10-30',113.33],['2016-02-12',98.02],['2016-05-20',106.47],['2016-09-02',117.12],['2016-12-09',119.5],['2017-03-24',130.63],['2017-06-30',137.64],['2017-10-13',148.34],['2018-01-26',170.93],['2018-05-04',164.87],['2018-08-17',179.86],['2018-11-23',159.21],['2019-03-08',171.17],['2019-06-14',182.64],['2019-09-27',187.03],['2020-01-10',218.43],['2020-04-17',215.29],['2020-07-31',265.79],['2020-11-06',294.61],['2021-02-19',331.02],['2021-05-28',333.93],['2021-09-10',376.59],['2021-12-23',396.92],['2022-04-01',361.85],['2022-07-15',291.87],['2022-10-21',275.42],['2023-02-03',306.18],['2023-05-19',336.51],['2023-08-25',364.02],['2023-12-08',392.17],['2024-03-15',433.92],['2024-06-07',462.96],['2024-06-14',479.19],['2024-06-28',479.11],['2024-07-05',496.16],['2024-07-12',494.82],['2024-07-26',462.97],['2024-08-02',448.75],['2024-08-09',450.41],['2024-08-23',480.0],['2024-08-30',476.27],['2024-09-13',475.34],['2024-09-20',482.44],['2024-09-27',486.75],['2024-10-11',493.36],['2024-10-18',494.47],['2024-10-25',495.32],['2024-11-08',514.14],['2024-11-15',496.57],['2024-11-22',505.79],['2024-12-06',526.48],['2024-12-13',530.53],['2024-12-20',518.66],['2025-01-03',518.58],['2025-01-10',507.19],['2025-01-17',521.74],['2025-01-31',522.29],['2025-02-07',522.92],['2025-02-21',526.08],['2025-02-28',508.17],['2025-03-07',491.79],['2025-03-21',480.84],['2025-03-28',468.94],['2025-04-04',422.67],['2025-04-17',444.1],['2025-04-25',472.56],['2025-05-02',488.83],['2025-05-16',521.51],['2025-05-23',509.24],['2025-05-30',519.11],['2025-06-13',526.96],['2025-06-20',526.83],['2025-06-27',548.09],['2025-07-11',554.2],['2025-07-18',561.26],['2025-08-01',553.88],['2025-08-08',574.55],['2025-08-15',577.34],['2025-08-29',570.4],['2025-09-05',576.06],['2025-09-12',586.66],['2025-09-26',595.97],['2025-10-03',603.18],['2025-10-10',589.5],['2025-10-24',617.1],['2025-10-31',629.07],['2025-11-07',609.74],['2025-11-21',590.07],['2025-11-28',619.25],['2025-12-12',613.62],['2025-12-19',617.05],['2025-12-26',623.89],['2026-01-09',626.65],['2026-01-16',621.26],['2026-01-23',622.72],['2026-02-06',609.65],['2026-02-13',601.92],['2026-02-20',608.81],['2026-03-06',599.75],['2026-03-13',593.72],['2026-03-20',582.06],['2026-04-02',584.98],['2026-04-10',611.07],['2026-04-17',648.85],['2026-05-01',674.15],['2026-05-08',711.23],['2026-05-22',717.54],['2026-05-29',738.31],['2026-06-05',705.06],['2026-06-18',740.62],['2026-06-26',706.52],['2026-07-02',712.6],['2026-07-17',695.33],['2026-07-24',684.23],['2026-07-31',687.99],['2026-08-14',731.07],['2026-08-21',713.44],['2026-08-28',716.43],['2026-09-11',714.88],['2026-09-18',721.45],['2026-09-25',744.5],['2026-10-01',742.03],['2026-10-02',749.58],['2026-10-05',756.2],['2026-10-06',759.66],['2026-10-07',757.73],['2026-10-08',747.58],['2026-10-09',751.27],['2026-10-12',746.04],['2026-10-13',743.57],['2026-10-14',728.95],['2026-10-15',728.0],['2026-10-16',709.8],['2026-10-19',718.36],['2026-10-20',717.63],['2026-10-21',725.2],['2026-10-22',704.47],['2026-10-23',704.4],['2026-10-26',712.2],['2026-10-27',721.25],['2026-10-28',725.61],['2026-10-29',715.34],['2026-10-30',690.49],['2026-11-02',681.09],['2026-11-03',685.28],['2026-11-04',691.95],['2026-11-05',647.05],['2026-11-06',656.1],['2026-11-09',679.35],['2026-11-10',674.76],['2026-11-11',690.38],['2026-11-12',688.17],['2026-11-13',679.89],['2026-11-16',661.75],['2026-11-17',656.95],['2026-11-18',659.51],['2026-11-19',645.04],['2026-11-20',608.45],['2026-11-23',651.03],['2026-11-24',638.1],['2026-11-25',633.93],['2026-11-27',651.01],['2026-11-30',658.15],['2026-12-01',670.01],['2026-12-02',666.26],['2026-12-03',672.16],['2026-12-04',654.41],['2026-12-07',644.16],['2026-12-08',649.73],['2026-12-09',653.69],['2026-12-10',632.6],['2026-12-11',640.57],['2026-12-14',631.8],['2026-12-15',626.53],['2026-12-16',638.94],['2026-12-17',667.39],['2026-12-18',677.9],['2026-12-21',677.99],['2026-12-22',669.19],['2026-12-23',677.26],['2026-12-24',680.84],['2026-12-28',678.67],['2026-12-29',674.72],['2026-12-30',669.63],['2026-12-31',662.52]]
+      },
+      SP500: {
+        name: 'S&P 500 指數', short: 'S&P 500', prefix: '', digits: 2,
+        lastClose: 7265.61, refNote: 'INDEXSP: .INX',
+        data: [['1996-11-22',748.7],['1997-03-14',793.17],['1997-07-03',916.92],['1997-10-24',941.65],['1998-02-06',1012.45],['1998-05-29',1090.82],['1998-09-18',1020.09],['1999-01-08',1275.09],['1999-04-30',1335.18],['1999-08-20',1336.61],['1999-12-03',1433.3],['2000-03-24',1527.54],['2000-07-14',1509.9],['2000-11-03',1426.69],['2001-02-23',1245.47],['2001-06-15',1214.36],['2001-10-05',1071.38],['2002-01-18',1127.58],['2002-05-10',1054.99],['2002-08-30',916.07],['2002-12-20',895.76],['2003-04-11',868.3],['2003-08-01',980.15],['2003-11-21',1035.28],['2004-03-05',1156.86],['2004-06-25',1134.43],['2004-10-15',1108.2],['2005-02-04',1203.03],['2005-05-27',1198.78],['2005-09-16',1237.91],['2005-12-30',1248.29],['2006-04-21',1311.28],['2006-08-11',1266.74],['2006-12-01',1396.71],['2007-03-23',1436.11],['2007-07-13',1552.5],['2007-11-02',1509.65],['2008-02-15',1349.99],['2008-06-06',1360.68],['2008-09-26',1213.27],['2009-01-16',850.12],['2009-05-08',929.23],['2009-08-28',1028.93],['2009-12-11',1106.41],['2010-04-01',1178.1],['2010-07-23',1102.66],['2010-11-12',1199.21],['2011-03-04',1321.15],['2011-06-24',1268.45],['2011-10-14',1224.58],['2012-01-27',1316.32],['2012-05-18',1295.22],['2012-09-07',1437.92],['2013-01-18',1485.98],['2013-05-10',1633.7],['2013-08-30',1632.97],['2013-12-20',1818.31],['2014-04-04',1865.09],['2014-07-25',1978.34],['2014-11-14',2039.82],['2015-03-06',2071.26],['2015-06-26',2101.49],['2015-10-16',2033.11],['2016-01-29',1940.24],['2016-05-20',2052.32],['2016-09-09',2127.81],['2016-12-30',2238.83],['2017-04-21',2348.69],['2017-08-11',2441.32],['2017-12-01',2642.22],['2018-03-16',2752.01],['2018-07-06',2759.82],['2018-10-26',2658.69],['2019-02-15',2775.6],['2019-06-07',2873.34],['2019-09-27',2961.79],['2020-01-10',3265.35],['2020-05-01',2830.71],['2020-08-21',3397.16],['2020-12-11',3663.46],['2021-04-01',4019.87],['2021-07-23',4411.79],['2021-11-12',4682.85],['2022-02-25',4384.65],['2022-06-17',3674.84],['2022-10-07',3639.66],['2023-01-27',4070.56],['2023-05-19',4191.98],['2023-09-08',4457.49],['2023-12-29',4769.83],['2024-04-12',5123.41],['2024-06-07',5346.99],['2024-06-14',5431.6],['2024-06-28',5460.48],['2024-07-05',5567.19],['2024-07-12',5615.35],['2024-07-26',5459.1],['2024-08-02',5346.56],['2024-08-16',5554.25],['2024-08-23',5634.61],['2024-08-30',5648.4],['2024-09-13',5626.02],['2024-09-20',5702.55],['2024-09-27',5738.17],['2024-10-10',5780.05],['2024-10-18',5864.67],['2024-10-25',5808.12],['2024-11-08',5995.54],['2024-11-15',5870.62],['2024-11-29',6032.38],['2024-12-06',6090.27],['2024-12-13',6051.09],['2024-12-27',5970.84],['2025-01-03',5942.47],['2025-01-10',5827.04],['2025-01-24',6101.24],['2025-01-31',6040.53],['2025-02-07',6025.99],['2025-02-21',6013.13],['2025-02-28',5954.5],['2025-03-14',5638.94],['2025-03-21',5667.56],['2025-03-28',5580.94],['2025-04-11',5363.36],['2025-04-17',5282.7],['2025-04-25',5525.21],['2025-05-09',5659.91],['2025-05-16',5958.38],['2025-05-23',5802.82],['2025-06-06',6000.36],['2025-06-13',5976.97],['2025-06-27',6173.07],['2025-07-03',6279.35],['2025-07-11',6259.75],['2025-07-25',6388.64],['2025-08-01',6238.01],['2025-08-08',6389.45],['2025-08-22',6466.91],['2025-08-29',6460.26],['2025-09-05',6481.5],['2025-09-19',6664.36],['2025-09-26',6643.7],['2025-10-10',6552.51],['2025-10-17',6664.01],['2025-10-24',6791.69],['2025-11-07',6728.8],['2025-11-14',6734.11],['2025-11-21',6602.99],['2025-12-05',6870.4],['2025-12-12',6827.41],['2025-12-19',6834.5],['2026-01-02',6858.47],['2026-01-09',6966.28],['2026-01-23',6915.61],['2026-01-30',6939.03],['2026-02-06',6932.3],['2026-02-20',6909.51],['2026-02-27',6878.88],['2026-03-06',6740.02],['2026-03-20',6506.48],['2026-03-27',6368.85],['2026-04-02',6582.69],['2026-04-17',7126.06],['2026-04-24',7165.08],['2026-05-08',7398.93],['2026-05-15',7408.5],['2026-05-22',7473.47],['2026-06-05',7383.74],['2026-06-12',7431.46],['2026-06-18',7500.58],['2026-07-02',7483.24],['2026-07-10',7575.39],['2026-07-17',7457.69],['2026-07-31',7489.72],['2026-08-07',7757.64],['2026-08-21',7674.37],['2026-08-28',7711.76],['2026-09-04',7718.6],['2026-09-18',7650.5],['2026-09-25',7743.41],['2026-10-01',7666.45],['2026-10-02',7722.72],['2026-10-05',7773.95],['2026-10-06',7818.93],['2026-10-07',7801.77],['2026-10-08',7765.36],['2026-10-09',7811.54],['2026-10-12',7807.24],['2026-10-13',7805.45],['2026-10-14',7718.94],['2026-10-15',7744.06],['2026-10-16',7659.44],['2026-10-19',7690.73],['2026-10-20',7712.57],['2026-10-21',7757.17],['2026-10-22',7663.43],['2026-10-23',7623.68],['2026-10-26',7676.77],['2026-10-27',7722.6],['2026-10-28',7743.98],['2026-10-29',7720.39],['2026-10-30',7580.07],['2026-11-02',7541.4],['2026-11-03',7568.92],['2026-11-04',7688.62],['2026-11-05',7353.73],['2026-11-06',7376.86],['2026-11-09',7549.94],['2026-11-10',7520.93],['2026-11-11',7619.38],['2026-11-12',7592.4],['2026-11-13',7561.67],['2026-11-16',7416.59],['2026-11-17',7340.53],['2026-11-18',7323.63],['2026-11-19',7175.83],['2026-11-20',6910.39],['2026-11-23',7237.17],['2026-11-24',7201.09],['2026-11-25',7182.78],['2026-11-27',7297.49],['2026-11-30',7344.73],['2026-12-01',7404.2],['2026-12-02',7401.26],['2026-12-03',7405.98],['2026-12-04',7297.07],['2026-12-07',7222.54],['2026-12-08',7257.08],['2026-12-09',7258.07],['2026-12-10',7046.57],['2026-12-11',7066.17],['2026-12-14',6984.58],['2026-12-15',6893.46],['2026-12-16',6974.08],['2026-12-17',7196.6],['2026-12-18',7301.33],['2026-12-21',7349.16],['2026-12-22',7318.07],['2026-12-23',7378.44],['2026-12-24',7430.93],['2026-12-28',7418.97],['2026-12-29',7393.4],['2026-12-30',7331.44],['2026-12-31',7265.61]]
+      },
+      NDX: {
+        name: 'NASDAQ 100 指數 (NDX)', short: 'NASDAQ 100', prefix: '', digits: 2,
+        lastClose: 27264.36, refNote: 'INDEXNASDAQ: NDX',
+        data: [['1995-03-31',448.42],['1995-07-28',574.18],['1995-11-17',588.81],['1996-03-15',621.71],['1996-07-12',635.06],['1996-11-08',798.66],['1997-02-28',850.46],['1997-06-27',963.01],['1997-10-24',1057.34],['1998-02-20',1159.73],['1998-06-12',1186.99],['1998-10-09',1197.87],['1999-02-05',1988.55],['1999-06-04',2109.41],['1999-09-24',2399.58],['2000-01-21',3849.96],['2000-05-19',3260.64],['2000-09-15',3676.33],['2001-01-05',2267.85],['2001-05-04',1923.81],['2001-08-31',1469.7],['2001-12-28',1621.13],['2002-04-19',1385.01],['2002-08-16',996.06],['2002-12-13',1005.85],['2003-04-11',1026.15],['2003-08-01',1264.34],['2003-11-28',1424.25],['2004-03-26',1415.39],['2004-07-23',1375.48],['2004-11-12',1558.41],['2005-03-11',1505.64],['2005-07-08',1533.27],['2005-11-04',1628.03],['2006-02-24',1676.5],['2006-06-23',1551.05],['2006-10-20',1709.58],['2007-02-16',1821.49],['2007-06-08',1906.26],['2007-10-05',2149.67],['2008-02-01',1855.27],['2008-05-30',2032.57],['2008-09-19',1745.06],['2009-01-16',1198.14],['2009-05-15',1355.11],['2009-09-11',1685.46],['2009-12-31',1860.31],['2010-04-30',2000.63],['2010-08-27',1791.64],['2010-12-23',2230.27],['2011-04-15',2307.58],['2011-08-12',2182.05],['2011-12-09',2318.68],['2012-04-05',2762.5],['2012-07-27',2647.03],['2012-11-23',2639.59],['2013-03-22',2800.81],['2013-07-19',3044.93],['2013-11-08',3366.84],['2014-03-07',3703.4],['2014-07-03',3923.01],['2014-10-31',4158.21],['2015-02-20',4443.05],['2015-06-19',4513.42],['2015-10-16',4438.62],['2016-02-12',4019.19],['2016-06-03',4509.79],['2016-09-30',4875.7],['2017-01-27',5168.06],['2017-05-26',5788.36],['2017-09-15',5988.0],['2018-01-12',6758.54],['2018-05-11',6952.56],['2018-09-07',7430.26],['2018-12-28',6285.27],['2019-04-26',7826.68],['2019-08-23',7465.0],['2019-12-20',8678.49],['2020-04-09',8238.53],['2020-08-07',11139.39],['2020-12-04',12528.48],['2021-04-01',13329.52],['2021-07-23',15111.79],['2021-11-19',16573.34],['2022-03-18',14420.08],['2022-07-15',11983.62],['2022-11-04',10857.03],['2023-03-03',12290.81],['2023-06-30',15179.21],['2023-10-27',14180.42],['2024-02-16',17685.98],['2024-06-07',19000.95],['2024-06-14',19659.8],['2024-06-28',19682.87],['2024-07-05',20391.97],['2024-07-12',20331.49],['2024-07-26',19023.66],['2024-08-02',18440.85],['2024-08-16',19508.52],['2024-08-23',19720.87],['2024-08-30',19574.64],['2024-09-13',19514.59],['2024-09-20',19791.49],['2024-09-27',20008.62],['2024-10-11',20271.97],['2024-10-18',20324.04],['2024-10-25',20352.02],['2024-11-08',21117.18],['2024-11-15',20394.13],['2024-11-29',20930.37],['2024-12-06',21622.25],['2024-12-13',21780.25],['2024-12-27',21473.02],['2025-01-03',21326.16],['2025-01-10',20847.58],['2025-01-24',21774.01],['2025-01-31',21478.05],['2025-02-07',21491.31],['2025-02-21',21614.08],['2025-02-28',20884.41],['2025-03-14',19704.64],['2025-03-21',19753.97],['2025-03-28',19281.4],['2025-04-11',18690.05],['2025-04-17',18258.09],['2025-04-25',19432.56],['2025-05-09',20061.45],['2025-05-16',21427.94],['2025-05-23',20915.66],['2025-06-06',21761.79],['2025-06-13',21631.04],['2025-06-27',22534.2],['2025-07-03',22866.97],['2025-07-11',22780.6],['2025-07-25',23272.25],['2025-08-01',22763.31],['2025-08-08',23611.27],['2025-08-22',23498.12],['2025-08-29',23415.42],['2025-09-05',23652.44],['2025-09-19',24626.25],['2025-09-26',24503.85],['2025-10-10',24221.75],['2025-10-17',24817.95],['2025-10-24',25358.16],['2025-11-07',25059.81],['2025-11-14',25008.24],['2025-11-21',24239.57],['2025-12-05',25692.05],['2025-12-12',25196.73],['2025-12-19',25346.18],['2026-01-02',25206.17],['2026-01-09',25766.26],['2026-01-23',25605.47],['2026-01-30',25552.39],['2026-02-06',25075.77],['2026-02-20',25012.62],['2026-02-27',24960.04],['2026-03-06',24643.02],['2026-03-20',23898.16],['2026-03-27',23132.77],['2026-04-02',24045.53],['2026-04-17',26672.43],['2026-04-24',27303.67],['2026-05-08',29234.99],['2026-05-15',29125.2],['2026-05-22',29481.64],['2026-06-05',28957.6],['2026-06-12',29635.95],['2026-06-18',30406.19],['2026-07-02',29329.21],['2026-07-10',29825.11],['2026-07-17',28592.66],['2026-07-31',28274.2],['2026-08-07',29722.3],['2026-08-21',29308.86],['2026-08-28',29433.43],['2026-09-04',29544.16],['2026-09-18',29644.17],['2026-09-25',30608.13],['2026-10-01',30501.56],['2026-10-02',30807.93],['2026-10-05',31076.44],['2026-10-06',31224.69],['2026-10-07',31160.08],['2026-10-08',30725.81],['2026-10-09',30883.15],['2026-10-12',30664.7],['2026-10-13',30569.48],['2026-10-14',29950.82],['2026-10-15',29935.6],['2026-10-16',29187.55],['2026-10-19',29529.35],['2026-10-20',29490.28],['2026-10-21',29822.52],['2026-10-22',28958.69],['2026-10-23',28957.53],['2026-10-26',29273.41],['2026-10-27',29651.44],['2026-10-28',29813.16],['2026-10-29',29402.51],['2026-10-30',28384.85],['2026-11-02',27989.82],['2026-11-03',28180.26],['2026-11-04',28437.17],['2026-11-05',26629.81],['2026-11-06',26989.99],['2026-11-09',27907.63],['2026-11-10',27740.8],['2026-11-11',28374.25],['2026-11-12',28289.19],['2026-11-13',27943.74],['2026-11-16',27197.15],['2026-11-17',27001.78],['2026-11-18',27116.26],['2026-11-19',26517.05],['2026-11-20',25028.98],['2026-11-23',26746.1],['2026-11-24',26214.17],['2026-11-25',26046.9],['2026-11-27',26726.39],['2026-11-30',27065.43],['2026-12-01',27523.77],['2026-12-02',27367.56],['2026-12-03',27610.99],['2026-12-04',26895.39],['2026-12-07',26454.18],['2026-12-08',26691.38],['2026-12-09',26852.44],['2026-12-10',25980.12],['2026-12-11',26312.85],['2026-12-14',25951.63],['2026-12-15',25728.48],['2026-12-16',26252.68],['2026-12-17',27406.3],['2026-12-18',27826.76],['2026-12-21',27897.92],['2026-12-22',27528.26],['2026-12-23',27865.04],['2026-12-24',28003.51],['2026-12-28',27924.64],['2026-12-29',27755.77],['2026-12-30',27555.18],['2026-12-31',27264.361]]
+      },
+      SOX: {
+        name: 'SOX 費城半導體指數', short: 'SOX 費半', prefix: '', digits: 2,
+        lastClose: 9339.92, refNote: 'INDEXNASDAQ: SOX',
+        data: [['2013-05-24',461.5],['2013-07-12',489.61],['2013-08-30',457.7],['2013-10-25',496.3],['2013-12-13',505.52],['2014-01-31',529.18],['2014-03-21',582.54],['2014-05-09',575.97],['2014-06-27',629.27],['2014-08-22',639.72],['2014-10-10',561.4],['2014-11-28',685.74],['2015-01-16',663.86],['2015-03-06',712.42],['2015-05-01',705.5],['2015-06-19',723.37],['2015-08-07',636.82],['2015-09-25',592.88],['2015-11-13',643.71],['2015-12-31',663.48],['2016-02-26',624.65],['2016-04-15',673.49],['2016-06-03',705.6],['2016-07-22',742.37],['2016-09-09',768.37],['2016-11-04',802.88],['2016-12-23',927.92],['2017-02-10',963.05],['2017-03-31',1011.4],['2017-05-19',1060.77],['2017-07-07',1054.9],['2017-09-01',1119.34],['2017-10-20',1231.34],['2017-12-08',1238.24],['2018-01-26',1381.27],['2018-03-16',1422.54],['2018-05-11',1350.46],['2018-06-29',1313.7],['2018-08-17',1323.41],['2018-10-05',1315.84],['2018-11-23',1179.24],['2019-01-11',1213.04],['2019-03-08',1318.21],['2019-04-26',1547.4],['2019-06-14',1356.55],['2019-08-02',1488.43],['2019-09-20',1563.0],['2019-11-15',1742.93],['2020-01-03',1853.98],['2020-02-21',1891.05],['2020-04-09',1601.73],['2020-05-29',1852.49],['2020-07-17',2068.99],['2020-09-11',2136.37],['2020-10-30',2246.15],['2020-12-18',2764.74],['2021-02-05',2985.01],['2021-03-26',3106.28],['2021-05-21',3052.1],['2021-07-09',3278.39],['2021-08-27',3436.45],['2021-10-15',3314.41],['2021-12-03',3804.54],['2022-01-21',3434.79],['2022-03-18',3432.3],['2022-05-06',2982.06],['2022-06-24',2718.47],['2022-08-12',3067.84],['2022-09-30',2306.7],['2022-11-25',2751.27],['2023-01-13',2800.66],['2023-03-03',3028.34],['2023-04-21',3021.44],['2023-06-09',3524.97],['2023-07-28',3851.76],['2023-09-22',3365.29],['2023-11-10',3591.74],['2023-12-29',4175.47],['2024-02-16',4527.68],['2024-04-05',4819.13],['2024-05-31',5123.36],['2024-06-07',5287.24],['2024-06-14',5598.31],['2024-06-28',5472.26],['2024-07-05',5656.31],['2024-07-12',5775.19],['2024-07-26',5103.13],['2024-08-02',4607.76],['2024-08-16',5170.25],['2024-08-23',5228.65],['2024-08-30',5158.82],['2024-09-13',4980.49],['2024-09-20',5000.06],['2024-09-27',5217.23],['2024-10-11',5335.94],['2024-10-18',5208.62],['2024-10-25',5212.83],['2024-11-08',5290.52],['2024-11-15',4833.59],['2024-11-29',4926.56],['2024-12-06',5061.3],['2024-12-13',5149.78],['2024-12-27',5122.97],['2025-01-03',5163.65],['2025-01-10',5037.47],['2025-01-24',5341.94],['2025-01-31',5015.85],['2025-02-07',5009.34],['2025-02-21',5136.59],['2025-02-28',4766.75],['2025-03-14',4598.79],['2025-03-21',4557.95],['2025-03-28',4284.91],['2025-04-11',3990.9],['2025-04-17',3832.47],['2025-04-25',4251.61],['2025-05-09',4466.5],['2025-05-16',4922.19],['2025-05-23',4702.38],['2025-06-06',5038.06],['2025-06-13',5112.24],['2025-06-27',5544.99],['2025-07-03',5647.12],['2025-07-11',5696.29],['2025-07-25',5645.86],['2025-08-01',5527.61],['2025-08-08',5678.02],['2025-08-22',5754.46],['2025-08-29',5668.94],['2025-09-05',5761.4],['2025-09-19',6232.24],['2025-09-26',6305.05],['2025-10-10',6407.6],['2025-10-17',6777.98],['2025-10-24',6976.94],['2025-11-07',6947.36],['2025-11-14',6811.2],['2025-11-21',6406.43],['2025-12-05',7294.84],['2025-12-12',7033.57],['2025-12-19',7067.87],['2026-01-02',7367.47],['2026-01-09',7638.78],['2026-01-23',7957.93],['2026-01-30',7998.47],['2026-02-06',8048.62],['2026-02-20',8260.42],['2026-02-27',8098.37],['2026-03-06',7514.74],['2026-03-20',7670.61],['2026-03-27',7457.67],['2026-04-02',7833.39],['2026-04-17',9555.88],['2026-04-24',10513.66],['2026-05-08',11775.5],['2026-05-15',11588.46],['2026-05-22',12202.54],['2026-06-05',12220.76],['2026-06-12',13371.47],['2026-06-18',14341.78],['2026-07-02',12626.22],['2026-07-10',12967.16],['2026-07-17',11673.89],['2026-07-31',11311.08],['2026-08-07',12356.79],['2026-08-21',11740.37],['2026-08-28',11469.66],['2026-09-04',11735.26],['2026-09-18',11921.69],['2026-09-25',12668.93],['2026-10-01',12829.0],['2026-10-02',13136.68],['2026-10-05',13172.74],['2026-10-06',13217.82],['2026-10-07',13066.15],['2026-10-08',12623.72],['2026-10-09',12572.42],['2026-10-12',12236.79],['2026-10-13',12208.8],['2026-10-14',11684.38],['2026-10-15',11581.22],['2026-10-16',11137.29],['2026-10-19',11316.34],['2026-10-20',11283.81],['2026-10-21',11505.56],['2026-10-22',10731.98],['2026-10-23',10779.46],['2026-10-26',11083.47],['2026-10-27',11482.51],['2026-10-28',11684.0],['2026-10-29',11518.2],['2026-10-30',10688.8],['2026-11-02',10328.33],['2026-11-03',10600.4],['2026-11-04',10268.65],['2026-11-05',9011.14],['2026-11-06',9390.25],['2026-11-09',10033.93],['2026-11-10',9998.33],['2026-11-11',10564.11],['2026-11-12',10506.67],['2026-11-13',10146.32],['2026-11-16',9610.65],['2026-11-17',9642.88],['2026-11-18',9652.8],['2026-11-19',9419.72],['2026-11-20',8408.59],['2026-11-23',9588.05],['2026-11-24',8832.5],['2026-11-25',8774.86],['2026-11-27',9186.71],['2026-11-30',9438.71],['2026-12-01',9883.19],['2026-12-02',9626.8],['2026-12-03',10002.29],['2026-12-04',9362.48],['2026-12-07',8991.85],['2026-12-08',8933.82],['2026-12-09',9228.14],['2026-12-10',8794.95],['2026-12-11',9167.84],['2026-12-14',8886.08],['2026-12-15',8840.19],['2026-12-16',9369.93],['2026-12-17',10180.03],['2026-12-18',10194.41],['2026-12-21',10125.62],['2026-12-22',9662.64],['2026-12-23',9831.27],['2026-12-24',9743.25],['2026-12-28',9825.07],['2026-12-29',9634.8],['2026-12-30',9491.35],['2026-12-31',9339.921]]
+      },
+      NVDA: {
+        name: 'NVDA (輝達 NVIDIA)', short: 'NVDA', prefix: '$', digits: 2,
+        lastClose: 134.85, refNote: '52週區間 $118.25 – $243.37 · P/E 14.49×',
+        data: [['1999-01-22',0.04],['1999-05-07',0.04],['1999-08-13',0.05],['1999-11-26',0.08],['2000-03-10',0.25],['2000-06-23',0.31],['2000-09-29',0.34],['2001-01-12',0.2],['2001-04-27',0.33],['2001-08-10',0.35],['2001-11-16',0.44],['2002-03-01',0.47],['2002-06-14',0.23],['2002-09-27',0.07],['2003-01-03',0.1],['2003-04-17',0.11],['2003-08-01',0.16],['2003-11-14',0.17],['2004-02-20',0.2],['2004-06-04',0.18],['2004-09-17',0.12],['2004-12-23',0.19],['2005-04-08',0.2],['2005-07-22',0.22],['2005-11-04',0.28],['2006-02-10',0.37],['2006-05-26',0.4],['2006-09-08',0.46],['2006-12-22',0.62],['2007-03-30',0.48],['2007-07-13',0.76],['2007-10-26',0.86],['2008-02-08',0.62],['2008-05-16',0.61],['2008-08-29',0.32],['2008-12-12',0.22],['2009-03-27',0.26],['2009-07-02',0.27],['2009-10-16',0.33],['2010-01-29',0.38],['2010-05-07',0.35],['2010-08-20',0.25],['2010-12-03',0.37],['2011-03-18',0.44],['2011-06-24',0.39],['2011-10-07',0.35],['2012-01-20',0.36],['2012-05-04',0.31],['2012-08-10',0.37],['2012-11-23',0.3],['2013-03-08',0.32],['2013-06-21',0.36],['2013-09-27',0.39],['2014-01-10',0.39],['2014-04-25',0.47],['2014-08-08',0.48],['2014-11-14',0.49],['2015-02-27',0.55],['2015-06-12',0.53],['2015-09-25',0.59],['2015-12-31',0.82],['2016-04-15',0.93],['2016-07-29',1.43],['2016-11-04',1.69],['2017-02-17',2.68],['2017-06-02',3.59],['2017-09-15',4.5],['2017-12-22',4.88],['2018-04-06',5.36],['2018-07-20',6.27],['2018-11-02',5.37],['2019-02-08',3.7],['2019-05-24',3.63],['2019-09-06',4.47],['2019-12-20',5.98],['2020-03-27',6.32],['2020-07-10',10.48],['2020-10-23',13.59],['2021-02-05',13.59],['2021-05-14',14.24],['2021-08-27',22.64],['2021-12-10',30.2],['2022-03-18',26.45],['2022-07-01',14.52],['2022-10-14',11.23],['2023-01-27',20.36],['2023-05-05',28.68],['2023-08-18',43.3],['2023-12-01',46.77],['2024-03-15',87.84],['2024-06-07',120.89],['2024-06-14',131.88],['2024-06-28',123.54],['2024-07-05',125.83],['2024-07-12',129.24],['2024-07-26',113.06],['2024-08-02',107.27],['2024-08-16',124.58],['2024-08-23',129.37],['2024-08-30',119.37],['2024-09-13',119.1],['2024-09-20',116.0],['2024-09-27',121.4],['2024-10-11',134.8],['2024-10-18',138.0],['2024-10-25',141.54],['2024-11-08',147.63],['2024-11-15',141.98],['2024-11-29',138.25],['2024-12-06',142.44],['2024-12-13',134.25],['2024-12-27',137.01],['2025-01-03',144.47],['2025-01-10',135.91],['2025-01-24',142.62],['2025-01-31',120.07],['2025-02-07',129.84],['2025-02-21',134.43],['2025-02-28',124.92],['2025-03-14',121.67],['2025-03-21',117.7],['2025-03-28',109.67],['2025-04-11',110.93],['2025-04-17',101.49],['2025-04-25',111.01],['2025-05-09',116.65],['2025-05-16',135.4],['2025-05-23',131.29],['2025-06-06',141.72],['2025-06-13',141.97],['2025-06-27',157.75],['2025-07-03',159.34],['2025-07-11',164.92],['2025-07-25',173.5],['2025-08-01',173.72],['2025-08-08',182.7],['2025-08-22',177.99],['2025-08-29',174.18],['2025-09-05',167.02],['2025-09-19',176.67],['2025-09-26',178.19],['2025-10-10',183.16],['2025-10-17',183.22],['2025-10-24',186.26],['2025-11-07',188.15],['2025-11-14',190.17],['2025-11-21',178.88],['2025-12-05',182.41],['2025-12-12',175.02],['2025-12-19',180.99],['2026-01-02',188.85],['2026-01-09',184.86],['2026-01-23',187.67],['2026-01-30',191.13],['2026-02-06',185.41],['2026-02-20',189.82],['2026-02-27',177.19],['2026-03-06',177.82],['2026-03-20',172.7],['2026-03-27',167.52],['2026-04-02',177.39],['2026-04-17',201.68],['2026-04-24',208.27],['2026-05-08',215.2],['2026-05-15',225.32],['2026-05-22',215.33],['2026-06-05',205.1],['2026-06-12',205.19],['2026-06-18',210.69],['2026-07-02',194.83],['2026-07-10',210.96],['2026-07-17',202.81],['2026-07-31',200.75],['2026-08-07',223.96],['2026-08-21',214.72],['2026-08-28',217.55],['2026-09-04',230.36],['2026-09-18',222.27],['2026-09-25',225.07],['2026-10-01',230.86],['2026-10-02',233.95],['2026-10-05',238.9],['2026-10-06',239.24],['2026-10-07',237.47],['2026-10-08',230.48],['2026-10-09',229.28],['2026-10-12',226.32],['2026-10-13',228.52],['2026-10-14',221.3],['2026-10-15',217.23],['2026-10-16',214.13],['2026-10-19',217.09],['2026-10-20',216.47],['2026-10-21',221.97],['2026-10-22',212.21],['2026-10-23',210.96],['2026-10-26',216.0],['2026-10-27',217.94],['2026-10-28',215.38],['2026-10-29',213.66],['2026-10-30',204.64],['2026-11-02',202.06],['2026-11-03',206.69],['2026-11-04',200.13],['2026-11-05',181.6],['2026-11-06',186.64],['2026-11-09',178.67],['2026-11-10',168.89],['2026-11-11',173.73],['2026-11-12',166.19],['2026-11-13',162.85],['2026-11-16',156.14],['2026-11-17',155.46],['2026-11-18',150.96],['2026-11-19',145.98],['2026-11-20',125.53],['2026-11-23',165.05],['2026-11-24',155.38],['2026-11-25',149.3],['2026-11-27',150.72],['2026-11-30',152.55],['2026-12-01',156.67],['2026-12-02',151.72],['2026-12-03',150.57],['2026-12-04',138.81],['2026-12-07',130.87],['2026-12-08',129.86],['2026-12-09',132.82],['2026-12-10',125.57],['2026-12-11',127.53],['2026-12-14',123.62],['2026-12-15',119.22],['2026-12-16',123.28],['2026-12-17',137.77],['2026-12-18',141.22],['2026-12-21',141.44],['2026-12-22',134.93],['2026-12-23',140.81],['2026-12-24',141.83],['2026-12-28',141.85],['2026-12-29',140.11],['2026-12-30',136.67],['2026-12-31',134.85]]
+      }
+    };
+
+    const MA_DEFS = [
+      { key: 'MA5',   label: 'SMMA 5',   period: 5,   color: '#a855f7', defaultOn: true },
+      { key: 'MA10',  label: 'SMMA 10',  period: 10,  color: '#06b6d4', defaultOn: true },
+      { key: 'MA20',  label: 'SMMA 20',  period: 20,  color: '#f59e0b', defaultOn: true },
+      { key: 'MA60',  label: 'SMMA 60',  period: 60,  color: '#6366f1', defaultOn: true },
+      { key: 'MA120', label: 'SMMA 120', period: 120, color: '#c026d3', defaultOn: true },
+      { key: 'MA240', label: 'SMMA 240', period: 240, color: '#22c55e', defaultOn: true }
+    ];
+
+    state.techTicker = 'QQQ';
+    state.techRange = 'ALL';
+    state.techKline = 'D';
+    state.techMaType = 'SMMA';
+    state.techStartIdx = 0;
+    state.techEndIdx = 98;
+    state.techMaOn = { MA5: true, MA10: true, MA20: true, MA60: true, MA120: true, MA240: true };
+    state.techRsiMode = '14'; // '6' | '12' | '14' | '24' | 'MULTI'
+
+    function parseDay(str) { return new Date(str + 'T00:00:00Z').getTime(); }
+
+    function computeSMA(values, period) {
+      const out = new Array(values.length).fill(null);
+      let sum = 0;
+      for (let i = 0; i < values.length; i++) {
+        sum += values[i];
+        if (i >= period) sum -= values[i - period];
+        if (i >= period - 1) out[i] = sum / period;
+      }
+      return out;
+    }
+
+    function computeSMMA(values, period) {
+      const out = new Array(values.length).fill(null);
+      if (values.length < period) return out;
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += values[i];
+      out[period - 1] = sum / period;
+      for (let i = period; i < values.length; i++) {
+        out[i] = (out[i - 1] * (period - 1) + values[i]) / period;
+      }
+      return out;
+    }
+
+    function computeEMA(values, period) {
+      const k = 2 / (period + 1);
+      const out = [values[0]];
+      for (let i = 1; i < values.length; i++) {
+        out.push(values[i] * k + out[i - 1] * (1 - k));
+      }
+      return out;
+    }
+
+    function computeMACD(values) {
+      const ema12 = computeEMA(values, 12);
+      const ema26 = computeEMA(values, 26);
+      const dif = ema12.map((v, i) => v - ema26[i]);
+      const dea = computeEMA(dif, 9);
+      const osc = dif.map((v, i) => v - dea[i]);
+      return { dif, dea, osc };
+    }
+
+    function getWeekKey(dateStr) {
+      const dt = new Date(dateStr + 'T00:00:00Z');
+      const dayNum = (dt.getUTCDay() + 6) % 7;
+      dt.setUTCDate(dt.getUTCDate() - dayNum + 3);
+      const firstThu = new Date(Date.UTC(dt.getUTCFullYear(), 0, 4));
+      const week = 1 + Math.round(((dt - firstThu) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
+      return `${dt.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    function aggregateOHLC(rawData, mode) {
+      if (mode === 'D') {
+        return rawData.map((p, idx) => {
+          const c = p[1];
+          const o = idx > 0 ? rawData[idx - 1][1] : c;
+          return { d: p[0], o, h: Math.max(o, c), l: Math.min(o, c), c };
+        });
+      }
+      const buckets = new Map();
+      rawData.forEach(p => {
+        const key = mode === 'W' ? getWeekKey(p[0]) : p[0].slice(0, 7);
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(p);
+      });
+      const out = [];
+      let prevClose = null;
+      for (const [, pts] of buckets.entries()) {
+        const c = pts[pts.length - 1][1];
+        const vals = pts.map(x => x[1]);
+        const o = pts.length > 1 ? pts[0][1] : (prevClose != null ? prevClose : c);
+        const h = Math.max(o, c, ...vals);
+        const l = Math.min(o, c, ...vals);
+        out.push({ d: pts[pts.length - 1][0], o, h, l, c });
+        prevClose = c;
+      }
+      return out;
+    }
+
+    function computeRSI(values, period) {
+      const out = new Array(values.length).fill(null);
+      if (values.length <= period) return out;
+      let gainSum = 0, lossSum = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = values[i] - values[i - 1];
+        if (diff >= 0) gainSum += diff;
+        else lossSum -= diff;
+      }
+      let avgGain = gainSum / period;
+      let avgLoss = lossSum / period;
+      out[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      for (let i = period + 1; i < values.length; i++) {
+        const diff = values[i] - values[i - 1];
+        const g = diff >= 0 ? diff : 0;
+        const l = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + g) / period;
+        avgLoss = (avgLoss * (period - 1) + l) / period;
+        out[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      }
+      return out;
+    }
+
+    function computeTechFull(tickerKey) {
+      const obj = TECH_TICKERS[tickerKey];
+      const ohlcAll = aggregateOHLC(obj.data, state.techKline);
+      const dates = ohlcAll.map(k => k.d);
+      const closes = ohlcAll.map(k => k.c);
+      const mas = {};
+      MA_DEFS.forEach(m => {
+        mas[m.key] = state.techMaType === 'SMMA' ? computeSMMA(closes, m.period) : computeSMA(closes, m.period);
+      });
+      const macd = computeMACD(closes);
+      const rsis = {
+        '6':  computeRSI(closes, 6),
+        '12': computeRSI(closes, 12),
+        '14': computeRSI(closes, 14),
+        '24': computeRSI(closes, 24)
+      };
+      return { obj, ohlcAll, dates, closes, mas, macd, rsis };
+    }
+
+    function getRangeStartIdx(dates, range) {
+      if (range === '2026') return Math.max(0, dates.findIndex(d => d >= '2026-01-01'));
+      if (range === '2Y') return Math.max(0, dates.findIndex(d => d >= '2025-01-01'));
+      return 0;
+    }
+
+    function renderTechControls() {
+      const tBtns = document.getElementById('techTickerBtns');
+      if (tBtns) {
+        tBtns.innerHTML = Object.keys(TECH_TICKERS).map(k => {
+          const active = state.techTicker === k;
+          return `<button type="button" data-tech-ticker="${k}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${TECH_TICKERS[k].short}</button>`;
+        }).join('');
+        tBtns.querySelectorAll('[data-tech-ticker]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.techTicker = b.getAttribute('data-tech-ticker');
+            state.techStartIdx = 0;
+            state.techEndIdx = 99999;
+            renderTechSection();
+          });
+        });
+      }
+
+      const maBox = document.getElementById('techMaToggles');
+      if (maBox) {
+        maBox.innerHTML = MA_DEFS.map(m => {
+          const on = !!state.techMaOn[m.key];
+          return `<button type="button" data-ma-key="${m.key}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-medium transition-opacity ${on ? 'opacity-100 bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-600' : 'opacity-40 border-slate-200 dark:border-slate-800'}"><span class="w-2.5 h-2.5 rounded-full" style="background:${m.color}"></span>${m.label}</button>`;
+        }).join('') 
+          + `<button type="button" id="techMaToggleAll" class="px-2.5 py-1 rounded-full border border-indigo-500/40 text-indigo-600 dark:text-indigo-300 font-medium">全部開/關</button>`;
+        maBox.querySelectorAll('[data-ma-key]').forEach(b => {
+          b.addEventListener('click', () => {
+            const k = b.getAttribute('data-ma-key');
+            state.techMaOn[k] = !state.techMaOn[k];
+            renderTechSection();
+          });
+        });
+        maBox.querySelectorAll('[data-ma-type]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.techMaType = b.getAttribute('data-ma-type');
+            renderTechSection();
+          });
+        });
+        const allBtn = document.getElementById('techMaToggleAll');
+        if (allBtn) {
+          allBtn.addEventListener('click', () => {
+            const anyOff = MA_DEFS.some(m => !state.techMaOn[m.key]);
+            MA_DEFS.forEach(m => state.techMaOn[m.key] = anyOff);
+            renderTechSection();
+          });
+        }
+      }
+
+      const rsiBox = document.getElementById('techRsiBtns');
+      if (rsiBox) {
+        const opts = [
+          { key: '14', label: 'RSI 14' },
+          { key: '6',  label: 'RSI 6' },
+          { key: '12', label: 'RSI 12' },
+          { key: '24', label: 'RSI 24' },
+          { key: 'MULTI', label: '三線 (6/12/24)' }
+        ];
+        rsiBox.innerHTML = opts.map(o => {
+          const active = state.techRsiMode === o.key;
+          return `<button type="button" data-rsi-key="${o.key}" class="px-2 py-1 rounded-md font-medium ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${o.label}</button>`;
+        }).join('');
+        rsiBox.querySelectorAll('[data-rsi-key]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.techRsiMode = b.getAttribute('data-rsi-key');
+            renderTechSection();
+          });
+        });
+      }
+    }
+
+    
+    function renderTechSection() {
+      renderTechControls();
+      const full = computeTechFull(state.techTicker);
+      const { obj, ohlcAll, dates, closes, mas, macd, rsis } = full;
+      const maxIdx = dates.length - 1;
+      if (state.techStartIdx < 0) state.techStartIdx = 0;
+      if (state.techEndIdx > maxIdx || state.techEndIdx <= state.techStartIdx) state.techEndIdx = maxIdx;
+      if (state.techEndIdx - state.techStartIdx < 4) {
+        state.techStartIdx = Math.max(0, state.techEndIdx - 4);
+      }
+      const start = state.techStartIdx;
+      const end = state.techEndIdx;
+      const sliceDates = dates.slice(start, end + 1).map(d => d.slice(2));
+      const sliceCloses = closes.slice(start, end + 1);
+
+      const sInp = document.getElementById('techStartDate');
+      const eInp = document.getElementById('techEndDate');
+      if (sInp && eInp) {
+        sInp.min = dates[0]; sInp.max = dates[maxIdx]; sInp.value = dates[start];
+        eInp.min = dates[0]; eInp.max = dates[maxIdx]; eInp.value = dates[end];
+      }
+      const stLbl = document.getElementById('techRangeStatus');
+      if (stLbl) {
+        stLbl.textContent = `顯示區間：${dates[start]} ～ ${dates[end]}（共 ${end - start + 1} 根 K 棒）`;
+      }
+      const t = getThemeColors();
+
+      // KPIs
+      const last = closes[closes.length - 1];
+      const first = closes[0];
+      const chgPct = ((last - first) / first) * 100;
+      const lastRsi14 = rsis['14'][rsis['14'].length - 1];
+      const lastRsi6 = rsis['6'][rsis['6'].length - 1];
+      const rsiTone = lastRsi14 == null ? 'amber' : (lastRsi14 >= 70 ? 'rose' : lastRsi14 <= 30 ? 'emerald' : 'amber');
+      const rsiLabel = lastRsi14 == null ? '--' : (lastRsi14 >= 70 ? '超買區' : lastRsi14 <= 30 ? '超賣區' : '中性區');
+      const lastOsc = macd.osc[macd.osc.length - 1];
+      const lastDif = macd.dif[macd.dif.length - 1];
+      const kpiBox = document.getElementById('techTickerKpis');
+      if (kpiBox) {
+        kpiBox.innerHTML = `
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">最新收盤（2026/12/31）</div>
+            <div class="text-lg font-extrabold tabular-nums mt-0.5">${obj.prefix}${last.toLocaleString('en-US', { minimumFractionDigits: obj.digits, maximumFractionDigits: obj.digits })}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5 truncate">${obj.refNote}</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">自 ${dates[0].slice(0,7)} 累計</div>
+            <div class="text-lg font-extrabold tabular-nums mt-0.5 ${chgPct >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(1)}%</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">起點 ${obj.prefix}${first.toLocaleString('en-US', { maximumFractionDigits: 2 })}</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">RSI (14) 相對強弱指標</div>
+            <div class="text-base font-extrabold tabular-nums mt-0.5 ${lastRsi14 == null ? 'text-slate-400' : (lastRsi14 >= 70 ? 'text-rose-500' : lastRsi14 <= 30 ? 'text-emerald-500' : 'text-amber-500')}">
+              ${lastRsi14 != null ? lastRsi14.toFixed(1) : '--'} <span class="text-xs font-semibold">(${rsiLabel})</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">短線 RSI 6：${lastRsi6 != null ? lastRsi6.toFixed(1) : '--'}</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">MACD 最新狀態</div>
+            <div class="text-base font-extrabold tabular-nums mt-0.5 ${lastOsc >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${lastOsc >= 0 ? '偏多' : '偏空'} (${lastOsc >= 0 ? '+' : ''}${lastOsc.toFixed(2)})</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">DIF: ${lastDif.toFixed(2)}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('techPriceTitle').textContent = `${obj.name} — ${state.techKline === 'D' ? '日K' : state.techKline === 'W' ? '週K' : '月K'} 蠟燭圖與多週期均線`;
+      document.getElementById('techMacdTitle').textContent = `${obj.name} — MACD (12/26/9)`;
+      document.getElementById('techRsiTitle').textContent = `${obj.name} — RSI 相對強弱指標`;
+      const rBadge = document.getElementById('techRsiBadge');
+      if (rBadge) {
+        rBadge.textContent = lastRsi14 == null ? '--' : `RSI(14): ${lastRsi14.toFixed(1)} · ${rsiLabel}`;
+        rBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold border ' + toneClasses(rsiTone);
+      }
+      const mBadge = document.getElementById('techMacdBadge');
+      if (mBadge) {
+        mBadge.textContent = lastOsc >= 0 ? '柱狀體正值（多方動能）' : '柱狀體負值（空方動能）';
+        mBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold border ' + (lastOsc >= 0 ? toneClasses('emerald') : toneClasses('rose'));
+      }
+
+      // 1. Candlestick (OHLC from sequential closes) + MAs overlay
+      destroyChart('techPriceChart');
+      const candles = ohlcAll.slice(start, end + 1);
+      const yMinCandle = Math.min(...candles.map(k => k.l));
+      const yMaxCandle = Math.max(...candles.map(k => k.h));
+      const yPad = (yMaxCandle - yMinCandle) * 0.06 || 1;
+
+            const lastPriceLinePlugin = {
+        id: 'lastPriceLinePlugin',
+        afterDraw(chart) {
+          const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+          if (!y || !candles.length) return;
+          const lastK = candles[candles.length - 1];
+          const py = y.getPixelForValue(lastK.c);
+          if (py < top || py > bottom) return;
+          const badgeColor = lastK.c >= lastK.o ? '#22c55e' : '#ef4444';
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = badgeColor;
+          ctx.lineWidth = 1;
+          ctx.moveTo(left, py);
+          ctx.lineTo(right, py);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const text = lastK.c.toFixed(2);
+          ctx.font = 'bold 10px Inter, sans-serif';
+          const tw = ctx.measureText(text).width + 10;
+          const bh = 16;
+          ctx.fillStyle = badgeColor;
+          ctx.beginPath();
+          const bx = Math.min(chart.width - tw - 2, right + 4);
+          ctx.roundRect(bx, py - bh / 2, tw, bh, 3);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + 5, py);
+          ctx.restore();
+        }
+      };
+
+      const candlePlugin = {
+        id: 'customCandlesticks',
+        afterDatasetsDraw(chart) {
+          const { ctx, scales: { x, y } } = chart;
+          if (!x || !y) return;
+          const barCount = candles.length || 1;
+          const slotW = (chart.chartArea.right - chart.chartArea.left) / barCount;
+          const bodyW = Math.max(2.5, Math.min(12, slotW * 0.64));
+          ctx.save();
+          candles.forEach((k, i) => {
+            const cx = x.getPixelForValue(i);
+            const yO = y.getPixelForValue(k.o);
+            const yC = y.getPixelForValue(k.c);
+            const yH = y.getPixelForValue(k.h);
+            const yL = y.getPixelForValue(k.l);
+            const up = k.c >= k.o;
+            const color = up ? '#22c55e' : '#f43f5e';
+            // Wick
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(cx, yH);
+            ctx.lineTo(cx, yL);
+            ctx.stroke();
+            // Body
+            const top = Math.min(yO, yC);
+            const height = Math.max(2, Math.abs(yC - yO));
+            ctx.fillStyle = color;
+            ctx.fillRect(cx - bodyW / 2, top, bodyW, height);
+          });
+          ctx.restore();
+        }
+      };
+
+      const pDatasets = [{
+        label: 'K 線 (綠漲 / 紅跌)',
+        data: sliceCloses,
+        borderColor: 'rgba(0,0,0,0)',
+        backgroundColor: '#22c55e',
+        borderWidth: 0,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#ffffff',
+        pointHoverBorderColor: '#6366f1',
+        order: 10
+      }];
+      MA_DEFS.forEach(m => {
+        if (!state.techMaOn[m.key]) return;
+        pDatasets.push({
+          label: m.label,
+          data: mas[m.key].slice(start, end + 1),
+          borderColor: m.color,
+          borderWidth: 1.5,
+          borderDash: [],
+          fill: false,
+          tension: 0.2,
+          pointRadius: 0,
+          pointHoverRadius: 3,
+          order: 1
+        });
+      });
+
+      charts.techPriceChart = new Chart(document.getElementById('techPriceChart'), {
+        type: 'line',
+        data: { labels: sliceDates, datasets: pDatasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 56 } },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: t.text, font: { size: 11 }, boxWidth: 12 } },
+            tooltip: {
+              backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 0) {
+                    const k = candles[ctx.dataIndex];
+                    const chg = k.c - k.o;
+                    const pct = k.o ? (chg / k.o) * 100 : 0;
+                    const sgn = chg >= 0 ? '+' : '';
+                    return `${state.techKline==='D'?'日K':state.techKline==='W'?'週K':'月K'}：開 ${k.o.toFixed(2)} 高 ${k.h.toFixed(2)} 低 ${k.l.toFixed(2)} 收 ${k.c.toFixed(2)} (${sgn}${pct.toFixed(2)}%)`;
+                  }
+                  return `${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y.toFixed(2) : '--'}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 10, font: { size: 10 } } },
+            y: { position: 'right', suggestedMin: yMinCandle - yPad, suggestedMax: yMaxCandle + yPad, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 } } }
+          }
+        },
+        plugins: [candlePlugin, lastPriceLinePlugin]
+      });
+
+      // 2. MACD Chart
+      destroyChart('techMacdChart');
+      const sDif = macd.dif.slice(start, end + 1);
+      const sDea = macd.dea.slice(start, end + 1);
+      const sOsc = macd.osc.slice(start, end + 1);
+      charts.techMacdChart = new Chart(document.getElementById('techMacdChart'), {
+        data: {
+          labels: sliceDates,
+          datasets: [
+            {
+              type: 'bar', label: 'OSC 柱狀體 (DIF-DEA)', data: sOsc,
+              backgroundColor: sOsc.map(v => v >= 0 ? 'rgba(34, 197, 94, 0.7)' : 'rgba(244, 63, 94, 0.7)'),
+              borderRadius: 2
+            },
+            {
+              type: 'line', label: 'DIF (EMA12 - EMA26)', data: sDif,
+              borderColor: '#38bdf8', borderWidth: 2, tension: 0.2, pointRadius: 0
+            },
+            {
+              type: 'line', label: 'DEA (Signal EMA9)', data: sDea,
+              borderColor: '#f59e0b', borderWidth: 1.8, tension: 0.2, pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: t.text, font: { size: 11 } } },
+            tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 10, font: { size: 10 } } },
+            y: { grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 } } }
+          }
+        },
+        plugins: [horizontalLinePlugin([{ value: 0, color: 'rgba(148,163,184,0.6)', label: '零軸 0' }])]
+      });
+
+      // 3. RSI Chart
+      destroyChart('techRsiChart');
+      const rDatasets = [];
+      const rsiColors = { '6': '#facc15', '12': '#38bdf8', '14': '#a855f7', '24': '#22c55e' };
+      if (state.techRsiMode === 'MULTI') {
+        ['6', '12', '24'].forEach(p => {
+          rDatasets.push({
+            label: `RSI ${p}`,
+            data: rsis[p].slice(start, end + 1),
+            borderColor: rsiColors[p],
+            borderWidth: 2,
+            fill: false,
+            tension: 0.2,
+            pointRadius: 0
+          });
+        });
+      } else {
+        const p = state.techRsiMode;
+        const col = rsiColors[p] || '#a855f7';
+        rDatasets.push({
+          label: `RSI ${p}`,
+          data: rsis[p].slice(start, end + 1),
+          borderColor: col,
+          backgroundColor: col + '24',
+          borderWidth: 2.2,
+          fill: true,
+          tension: 0.2,
+          pointRadius: 1.5
+        });
+      }
+      charts.techRsiChart = new Chart(document.getElementById('techRsiChart'), {
+        type: 'line',
+        data: { labels: sliceDates, datasets: rDatasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: t.text, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1,
+              callbacks: { label: c => c.parsed.y == null ? `${c.dataset.label}: --` : `${c.dataset.label}: ${c.parsed.y.toFixed(2)}` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 10, font: { size: 10 } } },
+            y: { min: 0, max: 100, position: 'right', grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 } } }
+          }
+        },
+        plugins: [horizontalLinePlugin([
+          { value: 70, color: 'rgba(244, 63, 94, 0.75)', label: '超買 70' },
+          { value: 50, color: 'rgba(148, 163, 184, 0.4)', label: '中線 50' },
+          { value: 30, color: 'rgba(34, 197, 94, 0.75)', label: '超賣 30' }
+        ])]
+      });
+    }
+
+    function renderActiveCharts() {
+      if (state.activeTab === 'overview') {
+        buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay);
+        buildOverviewBrkChart();
+        buildOverviewPeChart();
+        buildOverviewAaiiChart();
+      } else if (state.activeTab === 'technicals') {
+        renderTechSection();
+      } else if (state.activeTab === 'sentiment') {
+        buildFgRangeChart();
+        buildVixChart('detailVixChart', state.vixDetailRange, false);
+      } else if (state.activeTab === 'valuation') {
+        buildDetailBrkChart(state.brkMode);
+        buildDetailPeChart(state.peMode);
+        buildDetailAaiiChart();
+      } else if (state.activeTab === 'extra') {
+        buildYieldSpreadChart();
+        buildTreasuryChart();
+      }
+    }
+
+    // =========================================================================
+    // TAB & CONTROL WIRING
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.getAttribute('data-tab') === tab;
+        b.className = active
+          ? 'tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm'
+          : 'tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.getAttribute('data-panel') !== tab);
+      });
+      renderActiveCharts();
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('mp_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+        renderActiveCharts();
+      });
+
+      document.querySelectorAll('.vix-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vixRange = btn.getAttribute('data-vix-range');
+          document.querySelectorAll('.vix-range-btn').forEach(b => {
+            b.className = b === btn
+              ? 'vix-range-btn px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white'
+              : 'vix-range-btn px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
+          });
+          buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay);
+        });
+      });
+
+      document.getElementById('overviewSpToggle').addEventListener('click', (e) => {
+        state.showSpOverlay = !state.showSpOverlay;
+        e.currentTarget.textContent = `S&P 500：${state.showSpOverlay ? '顯示' : '隱藏'}`;
+        e.currentTarget.className = state.showSpOverlay
+          ? 'px-2.5 py-1 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-500';
+        buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay);
+      });
+
+      document.querySelectorAll('.vix-detail-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vixDetailRange = btn.getAttribute('data-vix-detail-range');
+          document.querySelectorAll('.vix-detail-btn').forEach(b => {
+            b.className = b === btn
+              ? 'vix-detail-btn px-3 py-1 rounded-md font-medium bg-indigo-600 text-white'
+              : 'vix-detail-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
+          });
+          buildVixChart('detailVixChart', state.vixDetailRange, false);
+        });
+      });
+
+      document.querySelectorAll('.brk-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.brkMode = btn.getAttribute('data-brk-mode');
+          document.querySelectorAll('.brk-mode-btn').forEach(b => {
+            b.className = b === btn
+              ? 'brk-mode-btn px-3 py-1 rounded-md font-medium bg-indigo-600 text-white'
+              : 'brk-mode-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
+          });
+          buildDetailBrkChart(state.brkMode);
+        });
+      });
+
+      function applyTechPreset(range) {
+        const ohlcAll = aggregateOHLC(TECH_TICKERS[state.techTicker].data, state.techKline);
+        const dates = ohlcAll.map(k => k.d);
+        const maxIdx = dates.length - 1;
+        state.techRange = range;
+        state.techEndIdx = maxIdx;
+        const lastMs = new Date(dates[maxIdx] + 'T00:00:00Z').getTime();
+        const daysMap = { '6M': 183, '1Y': 365, '3Y': 1095, '10Y': 3650 };
+        if (daysMap[range]) {
+          const cutoff = new Date(lastMs - daysMap[range] * 86400000).toISOString().slice(0, 10);
+          state.techStartIdx = Math.max(0, dates.findIndex(d => d >= cutoff));
+        } else {
+          state.techStartIdx = 0;
+        }
+        document.querySelectorAll('.tech-range-btn').forEach(b => {
+          b.className = b.getAttribute('data-tech-range') === range
+            ? 'tech-range-btn px-2 py-1 rounded-md font-medium bg-indigo-600 text-white'
+            : 'tech-range-btn px-2 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
+        });
+        renderTechSection();
+      }
+
+      function clearRangePresetHighlight() {
+        state.techRange = 'CUSTOM';
+        document.querySelectorAll('.tech-range-btn').forEach(b => {
+          b.className = 'tech-range-btn px-2 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
+        });
+      }
+
+      function zoomTech(factor, anchorRatio = 0.5) {
+        const maxIdx = aggregateOHLC(TECH_TICKERS[state.techTicker].data, state.techKline).length - 1;
+        const curLen = state.techEndIdx - state.techStartIdx + 1;
+        const minLen = 8;
+        const newLen = Math.max(minLen, Math.min(maxIdx + 1, Math.round(curLen * factor)));
+        if (newLen === curLen) return;
+        const anchorIdx = state.techStartIdx + Math.round((curLen - 1) * anchorRatio);
+        let ns = anchorIdx - Math.round((newLen - 1) * anchorRatio);
+        let ne = ns + newLen - 1;
+        if (ns < 0) { ns = 0; ne = Math.min(maxIdx, newLen - 1); }
+        if (ne > maxIdx) { ne = maxIdx; ns = Math.max(0, maxIdx - newLen + 1); }
+        state.techStartIdx = ns;
+        state.techEndIdx = ne;
+        clearRangePresetHighlight();
+        renderTechSection();
+      }
+
+      function panTech(deltaBars) {
+        const maxIdx = aggregateOHLC(TECH_TICKERS[state.techTicker].data, state.techKline).length - 1;
+        const curLen = state.techEndIdx - state.techStartIdx + 1;
+        let ns = state.techStartIdx + deltaBars;
+        let ne = ns + curLen - 1;
+        if (ns < 0) { ns = 0; ne = curLen - 1; }
+        if (ne > maxIdx) { ne = maxIdx; ns = maxIdx - curLen + 1; }
+        if (ns === state.techStartIdx && ne === state.techEndIdx) return;
+        state.techStartIdx = ns;
+        state.techEndIdx = ne;
+        clearRangePresetHighlight();
+        renderTechSection();
+      }
+
+      
+      
+      
+
+      document.querySelectorAll('.kline-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.techKline = btn.getAttribute('data-kline');
+          document.querySelectorAll('.kline-btn').forEach(b => {
+            b.className = b === btn
+              ? 'kline-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white'
+              : 'kline-btn px-2.5 py-1 rounded-md font-semibold text-slate-600 dark:text-slate-300';
+          });
+          applyTechPreset(state.techRange === 'CUSTOM' ? 'ALL' : state.techRange);
+        });
+      });
+
+      document.querySelectorAll('.tech-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTechPreset(btn.getAttribute('data-tech-range')));
+      });
+
+      const sInpEl = document.getElementById('techStartDate');
+      const eInpEl = document.getElementById('techEndDate');
+      function handleCustomDateChange() {
+        const dates = aggregateOHLC(TECH_TICKERS[state.techTicker].data, state.techKline).map(k => k.d);
+        const sVal = sInpEl.value, eVal = eInpEl.value;
+        if (!sVal || !eVal) return;
+        let si = dates.findIndex(d => d >= sVal);
+        if (si === -1) si = 0;
+        let ei = dates.length - 1;
+        for (let i = dates.length - 1; i >= 0; i--) { if (dates[i] <= eVal) { ei = i; break; } }
+        if (ei - si < 4) ei = Math.min(dates.length - 1, si + 4);
+        state.techStartIdx = si;
+        state.techEndIdx = ei;
+        clearRangePresetHighlight();
+        renderTechSection();
+      }
+      if (sInpEl) sInpEl.addEventListener('change', handleCustomDateChange);
+      if (eInpEl) eInpEl.addEventListener('change', handleCustomDateChange);
+
+      const zInBtn = document.getElementById('techZoomIn');
+      const zOutBtn = document.getElementById('techZoomOut');
+      const pLeftBtn = document.getElementById('techPanLeft');
+      const pRightBtn = document.getElementById('techPanRight');
+      const zResetBtn = document.getElementById('techZoomReset');
+      if (zInBtn) zInBtn.addEventListener('click', () => zoomTech(0.7, 0.5));
+      if (zOutBtn) zOutBtn.addEventListener('click', () => zoomTech(1.4, 0.5));
+      if (pLeftBtn) pLeftBtn.addEventListener('click', () => panTech(-Math.max(2, Math.round((state.techEndIdx - state.techStartIdx) * 0.2))));
+      if (pRightBtn) pRightBtn.addEventListener('click', () => panTech(Math.max(2, Math.round((state.techEndIdx - state.techStartIdx) * 0.2))));
+      if (zResetBtn) zResetBtn.addEventListener('click', () => applyTechPreset('ALL'));
+
+      // Mouse wheel zoom + click-drag pan across all 3 technical canvases
+      ['techPriceChart', 'techMacdChart', 'techRsiChart'].forEach(cid => {
+        const cv = document.getElementById(cid);
+        if (!cv) return;
+        cv.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = cv.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1)));
+          zoomTech(e.deltaY < 0 ? 0.8 : 1.25, ratio);
+        }, { passive: false });
+
+        let dragging = false, startX = 0, origStart = 0, origEnd = 0;
+        cv.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          startX = e.clientX;
+          origStart = state.techStartIdx;
+          origEnd = state.techEndIdx;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rect = cv.getBoundingClientRect();
+          const curLen = origEnd - origStart + 1;
+          const pxPerBar = (rect.width || 1) / curLen;
+          const shiftBars = -Math.round((e.clientX - startX) / Math.max(4, pxPerBar));
+          const maxIdx = aggregateOHLC(TECH_TICKERS[state.techTicker].data, state.techKline).length - 1;
+          let ns = origStart + shiftBars;
+          let ne = origEnd + shiftBars;
+          if (ns < 0) { ns = 0; ne = curLen - 1; }
+          if (ne > maxIdx) { ne = maxIdx; ns = maxIdx - curLen + 1; }
+          if (ns !== state.techStartIdx || ne !== state.techEndIdx) {
+            state.techStartIdx = ns;
+            state.techEndIdx = ne;
+            clearRangePresetHighlight();
+            renderTechSection();
+          }
+        });
+        window.addEventListener('pointerup', () => { dragging = false; });
+      });
+
+      document.querySelectorAll('.pe-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.peMode = btn.getAttribute('data-pe-mode');
+          document.querySelectorAll('.pe-mode-btn').forEach(b => {
+            b.className = b === btn
+              ? 'pe-mode-btn px-3 py-1 rounded-md font-medium bg-indigo-600 text-white'
+              : 'pe-mode-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
+          });
+          buildDetailPeChart(state.peMode);
+        });
+      });
+    }
+
+    // Boot
+    
+    // Auto-load live data.json when hosted on GitHub Pages (falls back gracefully to embedded snapshot)
+    async function tryLoadLiveData() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (payload.tickers) {
+          Object.keys(payload.tickers).forEach(k => {
+            if (TECH_TICKERS[k] && Array.isArray(payload.tickers[k].data) && payload.tickers[k].data.length > 5) {
+              TECH_TICKERS[k].data = payload.tickers[k].data;
+              TECH_TICKERS[k].lastClose = payload.tickers[k].lastClose;
+            }
+          });
+        }
+        if (payload.updatedAt) {
+          const badge = document.querySelector('header span.rounded-full');
+          if (badge) {
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>資料更新：${payload.updatedAt}`;
+          }
+        }
+        renderActiveCharts();
+      } catch (e) {
+        // Running standalone/offline; use built-in verified snapshot
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = localStorage.getItem('mp_theme');
+        if (saved === 'light') document.documentElement.classList.remove('dark');
+      } catch (e) {}
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      renderKPIs();
+      renderSummaryTable();
+      renderChecklist();
+      initEvents();
+      renderActiveCharts();
+      tryLoadLiveData();
+    });
+  </script>
+</body>
+</html>

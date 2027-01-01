@@ -11,6 +11,15 @@ SYMBOL_MAP = {
     "NDX": "^NDX",
     "SOX": "^SOX",
     "NVDA": "NVDA",
+    "MSFT": "MSFT",
+    "GOOGL": "GOOGL",
+    "TSLA": "TSLA",
+    "SPCX": "SPCX",
+    "META": "META",
+    "PLTR": "PLTR",
+    "AVGO": "AVGO",
+    "MU": "MU",
+    "ANT": "ANT",
 }
 
 def main():
@@ -33,7 +42,7 @@ def main():
             for idx, val in close_col.dropna().items():
                 ds = idx.strftime("%Y-%m-%d")
                 pairs.append([ds, round(float(val), 4)])
-            if len(pairs) > 10:
+            if len(pairs) > 5:
                 tickers_out[key] = {
                     "lastClose": pairs[-1][1],
                     "data": pairs

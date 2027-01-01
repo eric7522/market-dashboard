@@ -75,12 +75,18 @@
         <button type="button" data-tab="technicals" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">技術線型 (均線/MACD/RSI)</button>
         <button type="button" data-tab="sentiment" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">情緒與波動</button>
         <button type="button" data-tab="valuation" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">估值與現金</button>
-        <button type="button" data-tab="extra" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">其他建議指標 (4)</button>
+        <button type="button" data-tab="extra" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">資金・機構・槓桿</button>
+        <button type="button" data-tab="tech10" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">科技 10 巨頭基本面</button>
       </nav>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TODAY'S ACTION ADVICE BANNER (Dynamic rule engine) -->
+    <section id="todayAdviceCard" class="rounded-2xl border border-amber-500/35 bg-gradient-to-r from-amber-500/10 via-white to-indigo-500/10 dark:from-amber-500/10 dark:via-[#111827] dark:to-indigo-500/10 p-4 sm:p-5 shadow-sm">
+      <!-- Populated dynamically by renderTodayAdvice() -->
+    </section>
 
     <!-- KPI Strip (Always visible in Overview, compact reference elsewhere) -->
     <section id="kpiStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
@@ -146,6 +152,15 @@
               <span><b class="text-lime-500">23%</b> 貪婪</span>
             </div>
           </div>
+          <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+              <span>2026 關鍵情緒走勢圖（≤25 極度恐懼・≥55 貪婪）</span>
+              <span class="text-emerald-500 font-semibold">低點警示已啟用</span>
+            </div>
+            <div class="relative h-32">
+              <canvas id="overviewFgTrendChart"></canvas>
+            </div>
+          </div>
         </div>
 
         <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
@@ -162,6 +177,9 @@
               </div>
               <button id="overviewSpToggle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
                 S&amp;P 500：顯示
+              </button>
+              <button id="overviewNdxToggle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300">
+                NDX：顯示
               </button>
             </div>
           </div>
@@ -192,7 +210,7 @@
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-semibold">S&amp;P 500 過去本益比（P/E）</h2>
+              <h2 class="text-sm font-semibold">S&amp;P 500 / NASDAQ 100 本益比</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">2010–2026 年底走勢 vs 長期平均 16.2×</p>
             </div>
             <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">偏高</span>
@@ -201,7 +219,7 @@
             <canvas id="overviewPeChart"></canvas>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
-            2026/12/28：<b class="text-slate-700 dark:text-slate-200">25.11×</b>（接近近 10 年均值 25.0×，明顯高於 1871–2025 長期均值 16.2×）。
+            S&amp;P 500：<b class="text-slate-700 dark:text-slate-200">25.11×</b>（長期均值 16.2×）｜NASDAQ 100：<b class="text-cyan-500">25.92×</b>（中位數 24.56×・Fwd <b class="text-indigo-400">20.15×</b>）。
           </p>
         </div>
 
@@ -219,6 +237,12 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
             現金比例升至 <b class="text-slate-700 dark:text-slate-200">15.8%</b>（較 10 月 +2.5 個百分點），但已連續 <b class="text-slate-700 dark:text-slate-200">48 個月</b>低於歷史均值 22.0%。
           </p>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mb-1">現金持有比變化（vs 歷史均值 22.0%）</div>
+            <div class="relative h-28">
+              <canvas id="overviewAaiiTrendChart"></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -504,6 +528,44 @@
         </div>
       </div>
 
+      <!-- NASDAQ 100 vs S&P 500 Valuation Comparison -->
+      <div class="rounded-2xl border border-cyan-500/30 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">科技股核心比對：NASDAQ 100 vs S&amp;P 500 本益比（2026/12）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">資料來源：GuruFocus（Trailing P/E）與 MacroMicro（Forward P/E）</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25">科技股估值基準</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-6 relative h-56">
+            <canvas id="ndxPeCompareChart"></canvas>
+          </div>
+          <div class="lg:col-span-6 grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-slate-500 dark:text-slate-400">NASDAQ 100 Trailing P/E</div>
+              <div class="text-xl font-bold text-cyan-500 tabular-nums mt-0.5">25.92×</div>
+              <div class="text-[11px] text-slate-400">較去年 −25.7% · 中位數 24.56×</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-slate-500 dark:text-slate-400">NASDAQ 100 Forward P/E</div>
+              <div class="text-xl font-bold text-indigo-400 tabular-nums mt-0.5">20.15×</div>
+              <div class="text-[11px] text-slate-400">MacroMicro（2026/12）</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-slate-500 dark:text-slate-400">S&amp;P 500 Trailing P/E</div>
+              <div class="text-xl font-bold text-pink-500 tabular-nums mt-0.5">25.11×</div>
+              <div class="text-[11px] text-slate-400">1871–2025 均值 16.2×</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-slate-500 dark:text-slate-400">NDX 歷史 P/E 區間</div>
+              <div class="text-base font-bold tabular-nums mt-1">11.73× – 42.76×</div>
+              <div class="text-[11px] text-slate-400">目前略高於歷史中位數</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- AAII Detail -->
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -532,32 +594,148 @@
     <!-- TAB: OTHER SUGGESTIONS -->
     <section data-panel="extra" class="tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Buffett Indicator -->
+        <!-- 1. Money Market Fund Assets (MMF) -->
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-semibold">1. 巴菲特指標（美股總市值 ÷ GDP）</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">截至 2026/12/28（buffettindicator.org）</p>
+              <h2 class="text-sm font-semibold">1. 貨幣市場基金總資產（MMF）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">全市場場邊現金池 · ICI（截至 2026/12/30）</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">顯著高估</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">資金充沛</span>
           </div>
-          <div class="grid grid-cols-2 gap-3 my-4">
-            <div class="rounded-xl bg-rose-500/10 border border-rose-500/20 p-4 text-center">
-              <div class="text-xs text-slate-500 dark:text-slate-400">傳統指標值</div>
-              <div class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums mt-1">252.4%</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">市值 $83.5T ÷ GDP $33.1T</div>
+          <div class="grid grid-cols-2 gap-3 my-3">
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3.5 text-center">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">總規模</div>
+              <div class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">$8.09T</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">單週 +$7.47B</div>
             </div>
-            <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4 text-center">
-              <div class="text-xs text-slate-500 dark:text-slate-400">全球化調整後</div>
-              <div class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums mt-1">122%</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">考量約 41% 海外營收占比</div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3.5 text-center">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">2026 全年增量</div>
+              <div class="text-2xl font-extrabold text-indigo-400 tabular-nums mt-1">+$355B</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">年增 +4.6%</div>
             </div>
           </div>
-          <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <div class="flex justify-between"><span>顯著低估區間</span><span class="font-mono">&lt; 75%</span></div>
-            <div class="flex justify-between"><span>低估區間</span><span class="font-mono">75% – 90%</span></div>
-            <div class="flex justify-between"><span>為何建議加入？</span><span class="text-right">從總體經濟規模補完本益比盲點</span></div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            停泊在貨幣市場基金的現金高達 8.09 兆美元，代表若利率下降或市場大幅修正，場邊仍具備龐大潛在承接力道。
+          </p>
+        </div>
+
+        <!-- 2. Fed Net Liquidity & Bank Reserves (14-week trend!) -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-semibold">2. 聯準會淨流動性與銀行準備金（WRESBAL）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">WALCL − TGA − ON RRP = <b>$5.83T</b>（FRED 2026/12/30）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">$2.96T</span>
           </div>
+          <div class="grid grid-cols-3 gap-2 mb-2 text-center text-[10px]">
+            <div class="rounded-lg bg-slate-100 dark:bg-slate-800/70 py-1.5">資產 <b class="block text-xs tabular-nums">$6.75T</b></div>
+            <div class="rounded-lg bg-slate-100 dark:bg-slate-800/70 py-1.5">TGA <b class="block text-xs tabular-nums">$0.90T</b></div>
+            <div class="rounded-lg bg-slate-100 dark:bg-slate-800/70 py-1.5">ON RRP <b class="block text-xs tabular-nums">$0.02T</b></div>
+          </div>
+          <div class="relative h-44">
+            <canvas id="reservesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. NAAIM Exposure Index -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">3. NAAIM 主動投資經理人曝險指數</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">機構實際持股水位 · 2026/12/24</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">68.4 中性</span>
+          </div>
+          <div class="flex items-end justify-between mb-1.5">
+            <span class="text-3xl font-extrabold tabular-nums">68.4</span>
+            <span class="text-[11px] text-slate-400">2026/07 曾達 83.64（滿倉警戒 &gt;90）</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden relative mb-2">
+            <div class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" style="width: 68.4%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>0 空手 / &lt;20 恐慌</span>
+            <span>40–90 正常區間</span>
+            <span>&gt;90 過度擁擠</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
+            100 代表全倉做多；目前 68.4 顯示主動經理人未達極端滿倉，仍有部分加碼空間。
+          </p>
+        </div>
+
+        <!-- 4. BofA Global Fund Manager Survey Cash Level -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">4. 美銀基金經理人調查（BofA FMS 現金水位）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">機構法人共識現金比例 · 2026 年 12 月</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">3.5% 極低警戒</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center my-2">
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3">
+              <div class="text-[10px] text-slate-400">現金水位</div>
+              <div class="text-2xl font-extrabold text-rose-500 tabular-nums mt-0.5">3.5%</div>
+              <div class="text-[9px] text-slate-400">&lt;4.0% 賣出訊號</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-[10px] text-slate-400">預期軟著陸</div>
+              <div class="text-2xl font-extrabold text-indigo-400 tabular-nums mt-0.5">59%</div>
+              <div class="text-[9px] text-slate-400">上月 50%</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-[10px] text-slate-400">預期硬著陸</div>
+              <div class="text-2xl font-extrabold text-emerald-500 tabular-nums mt-0.5">4%</div>
+              <div class="text-[9px] text-slate-400">極度樂觀</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            美銀歷史經驗：現金水位低於 <b>4.0%</b> 時屬於反向過熱訊號，代表法人手中「防禦子彈」偏少。
+          </p>
+        </div>
+
+        <!-- 5. FINRA Margin Debt -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">5. FINRA 融資餘額（Margin Debt）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">券商客戶借錢買股總額 · 2026 年 11 月</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">去槓桿中</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 my-3">
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3.5 text-center">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">最新餘額 (2026/11)</div>
+              <div class="text-3xl font-extrabold text-amber-500 tabular-nums mt-0.5">$1.36T</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3.5 text-center">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">較 2026/06 高峰</div>
+              <div class="text-2xl font-extrabold text-rose-500 tabular-nums mt-1">≈ −10%</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">高點反轉往下</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            歷史經驗中，融資餘額從高點反轉向下常伴隨波段修正或去槓桿賣壓，需留意反彈力道是否跟上。
+          </p>
+        </div>
+
+        <!-- 6. US Equity ETF / Fund Weekly Flows -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">6. 美國股票型 ETF／基金週資金流向</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">ICI 統計（單位：十億美元 $B）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">+$26.29B 流入</span>
+          </div>
+          <div class="relative h-44">
+            <canvas id="etfFlowChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            2026/12/02 當週股票型基金淨流入 <b>+$26.29B</b>，擺脫前週淨流出（−$4.84B）。
+          </p>
         </div>
 
         <!-- 10Y-2Y Yield Spread -->
@@ -594,28 +772,69 @@
           </p>
         </div>
 
-        <!-- Additional Suggested Metrics List -->
+        <!-- 4. High-Yield Credit Spread (HY OAS) Trend Chart -->
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
-          <h2 class="text-sm font-semibold mb-1">4. 其他值得追蹤的高訊號指標</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">完善個人投資決策儀表板的延伸建議</p>
-          <div class="space-y-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-              <div class="font-semibold text-indigo-600 dark:text-indigo-400">高收益債信用利差（HY OAS）</div>
-              <p class="text-slate-600 dark:text-slate-300 mt-0.5">常領先股市反映企業融資壓力；若利差擴大至 4.5%–5% 以上，須留意流動性緊縮風險。</p>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">4. 高收益債信用利差（HY OAS / BAMLH0A0HYM2）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">FRED 2026/12/29 最新 3.51% · &gt;4.5% 留意流動性緊縮</p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-              <div class="font-semibold text-indigo-600 dark:text-indigo-400">市場寬度（S&amp;P 500 站上 200 日線比例）</div>
-              <p class="text-slate-600 dark:text-slate-300 mt-0.5">辨識大盤創高是由多數個股共振，還是僅由少數超大型 AI／科技權值股支撐。</p>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">3.51% 溫和</span>
+          </div>
+          <div class="relative h-56">
+            <canvas id="hyOasChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            2025/01 低點 2.59%、2025/04 壓力高點 4.61%；目前 3.51% 反映企業違約風險尚未失控。
+          </p>
+        </div>
+
+        <!-- 5. Market Breadth (% S&P 500 > 200MA) Daily Trend Chart -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">5. 市場寬度（S&amp;P 500 站上 200 日線比例）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">2026/11/27 – 12/31 逐日走勢（Investing.com / MacroMicro）</p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-              <div class="font-semibold text-indigo-600 dark:text-indigo-400">買賣權比例（CBOE 股票 Put/Call Ratio）</div>
-              <p class="text-slate-600 dark:text-slate-300 mt-0.5">飆升突破 1.0 常對應短線恐慌低點；過低則顯示市場過度自滿、缺乏避險意識。</p>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">50.49% 中性</span>
+          </div>
+          <div class="relative h-56">
+            <canvas id="breadthChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            12/15 一度回落至 43.73%，年底回升至 50.49%（約半數成分股站上 200 日均線）。
+          </p>
+        </div>
+
+        <!-- 6. CBOE Equity Put/Call Ratio Snapshot -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">6. 買賣權比例（CBOE Put/Call Ratio）</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">選擇權市場避險與投機溫度計（Cboe / MacroMicro）</p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-              <div class="font-semibold text-indigo-600 dark:text-indigo-400">全球流動性／聯準會淨流動性與美元指數（DXY）</div>
-              <p class="text-slate-600 dark:text-slate-300 mt-0.5">追蹤風險資產的總體資金順風，對有美元／台幣匯率曝險的台灣投資人尤其關鍵。</p>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">0.55 偏樂觀</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 my-3 text-center">
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">Equity P/C</div>
+              <div class="text-xl font-extrabold text-rose-500 tabular-nums mt-0.5">0.55</div>
+              <div class="text-[10px] text-slate-400">MA20：0.58</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">Total P/C</div>
+              <div class="text-xl font-extrabold text-amber-500 tabular-nums mt-0.5">0.95</div>
+              <div class="text-[10px] text-slate-400">含指數避險</div>
+            </div>
+            <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">Index P/C</div>
+              <div class="text-xl font-extrabold text-indigo-400 tabular-nums mt-0.5">1.15</div>
+              <div class="text-[10px] text-slate-400">法人避險水位</div>
             </div>
           </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            個股 Equity P/C 低於 0.60 通常代表散戶買 Call 偏樂觀、短線避險不足；若飆破 <b>1.0</b> 則常對應短線恐慌低點。
+          </p>
         </div>
       </div>
 
@@ -632,6 +851,213 @@
           </div>
         </div>
         <div id="checklistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB: TECH 10 GIANTS FUNDAMENTALS -->
+    <section data-panel="tech10" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#111827] p-5 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold">美股科技 10 巨頭估值與基本面總表（2026/12/31 收盤）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">資料來源：Google Finance 即時報價、公司 IR、TIKR、BigGo、GuruFocus（註：TELA 已對應特斯拉 TSLA）</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-500 border border-indigo-500/25">10 檔實測數據</span>
+        </div>
+        <table class="w-full text-left border-collapse text-xs min-w-[780px]">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <th class="py-2 pr-3 font-medium">標的</th>
+              <th class="py-2 px-2 font-medium text-right">收盤價</th>
+              <th class="py-2 px-2 font-medium text-right">單日</th>
+              <th class="py-2 px-2 font-medium text-right">市值</th>
+              <th class="py-2 px-2 font-medium text-right">EPS (TTM)</th>
+              <th class="py-2 px-2 font-medium text-right">Trailing P/E</th>
+              <th class="py-2 px-2 font-medium text-right">Forward P/E</th>
+              <th class="py-2 pl-3 font-medium">現金流 / CapEx 亮點</th>
+            </tr>
+          </thead>
+          <tbody id="tech10TableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+        </table>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-3">
+          說明：SPCX（SpaceX）與 ANT（Anthropic）目前仍處虧損狀態，P/E 不適用；過去 3 年＋未來 3 年共 24 季完整華爾街共識預測僅收錄公開可驗證季度，未自行捏造數值。
+        </p>
+      </div>
+
+      <!-- Charts Row 1: P/E vs Forward P/E + AI CapEx Race -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <h3 class="text-sm font-semibold">Trailing P/E vs Forward P/E 比較（已公開預估標的）</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">排除極端值 TSLA (428.8× / 194×) 與虧損股 SPCX/ANT 以保持圖表可讀</p>
+          <div class="relative h-72">
+            <canvas id="tech10PeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <h3 class="text-sm font-semibold">AI 雲端巨頭年度 CapEx 資本開支飆升（2025 vs 2026 指引）</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">單位：十億美元 ($B) · 決定上游 NVDA / AVGO / MU 訂單能見度</p>
+          <div class="relative h-72">
+            <canvas id="tech10CapexChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Real vs Estimate (Verified Surprise) + NVDA Revenue Trajectory -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold">財報實際 vs 市場預期（Verified EPS Surprise）</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">2026 Q1 公開已驗證季度 · 綠＝驚喜超預期</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">全數優於預期</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="tech10EpsSurpriseChart"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold">NVDA 年度營收軌跡：實際 vs 華爾街共識（$B）</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">FY26 實際 → FY27E → FY28E（TIKR / 高盛共識）</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">3 年 >3×</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="tech10NvdaRevChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+            <!-- TradingView-Style Earnings Surprise Dot Chart (Replaces Old Table) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-3 flex-wrap mb-3">
+          <div>
+            <h3 id="tvEarnTitle" class="text-sm font-semibold">NVIDIA (NVDA) · Financials（實際 vs 預期驚喜圖）</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">TradingView 風格季度點陣圖：實心綠點高於預期、實心紅點低於預期、空心圓為預期或官方財測推算值</p>
+          </div>
+          <span id="tvEarnNext" class="text-xs font-medium text-slate-500 dark:text-slate-400">Next: Feb 24, 2027</span>
+        </div>
+
+        <!-- Company Pills & EPS/Revenue Switch -->
+        <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
+          <div id="tvEarnTickerBtns" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg text-xs">
+            <button type="button" data-tv-metric="eps" class="tv-metric-btn px-3 py-1 rounded-md font-semibold bg-indigo-600 text-white transition">EPS</button>
+            <button type="button" data-tv-metric="rev" class="tv-metric-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 transition">Revenue</button>
+          </div>
+        </div>
+
+        <div class="relative h-72 sm:h-80">
+          <canvas id="tvEarnChart"></canvas>
+        </div>
+
+        <div class="flex items-center justify-center gap-5 flex-wrap mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block"></span>Actual（高於預期）</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Actual（低於預期）</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-slate-400 inline-block"></span>Estimate（共識 / 官方財測推算）</span>
+        </div>
+        <p id="tvEarnNote" class="text-[11px] text-slate-400 mt-3 leading-relaxed text-center"></p>
+      </div>
+
+      <!-- Official Next-Quarter Guidance Comparison Table -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm overflow-x-auto">
+        <div class="flex items-start justify-between gap-3 flex-wrap mb-3">
+          <div>
+            <h3 class="text-sm font-semibold">官方下一季財測（Guidance）對照表</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">彙整 10 家公司最新官方財報公告是否直接揭露「未來單季營收」與「EPS」指引（2026 年 10–12 月財報季）</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">僅 MU 同時直接給營收 + EPS</span>
+        </div>
+        <table class="w-full text-left border-collapse text-xs min-w-[760px]">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <th class="py-2 pr-3 font-medium">公司（代號）</th>
+              <th class="py-2 px-2 font-medium text-center">給營收預估</th>
+              <th class="py-2 px-2 font-medium text-center">給 EPS 預估</th>
+              <th class="py-2 px-2 font-medium">目標季度</th>
+              <th class="py-2 pl-3 font-medium">最新官方財測重點（毛利率／費用／稅率／CapEx）</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">MU <span class="text-slate-400 font-normal">Micron</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">Q2 FY27</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">營收 <b>$68.0B ± $1.5B</b>、毛利率約 <b>87%</b>、GAAP EPS <b>$43.15 ± $1.00</b>、Non-GAAP EPS <b>$43.50 ± $1.00</b></td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">NVDA <span class="text-slate-400 font-normal">NVIDIA</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/25">可推算</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">Q4 FY27</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">營收 <b>$130.0B ± 3%</b>（含額外一週、不含中國資料中心）、毛利率 <b>71.0%–72.0%</b>、Non-GAAP 費用 <b>$10.7B</b>、FY27 稅率 <b>16%–18%</b></td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">MSFT <span class="text-slate-400 font-normal">Microsoft</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/25">可推算</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">Q2 FY27</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">營收 <b>$96.0–97.1B</b>（Azure +49%–50%）、COGS <b>$32.7–32.9B</b>、營業費用 <b>$18.5–18.6B</b>、業外 <b>-$300M</b>、稅率 <b>~20%</b></td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">META <span class="text-slate-400 font-normal">Meta</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">否</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">Q4 2026</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">總營收 <b>$73–76B</b>（未直接提供單季 EPS 指引）</td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">PLTR <span class="text-slate-400 font-normal">Palantir</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/25">給營業利益</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">Q4 2026</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">營收 <b>$2.649–2.653B</b>、調整後營業利益 <b>$1.640–1.644B</b>；上修全年營收至 <b>$8.530–8.534B</b>、FCF <b>$4.8–5.0B</b></td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">AVGO <span class="text-slate-400 font-normal">Broadcom</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">是</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/25">可推算</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">Q1 FY27</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">合併營收 <b>$38.7B</b>（年增 100%）、Non-GAAP 營業利益率維持 <b>66%</b></td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">GOOGL <span class="text-slate-400 font-normal">Alphabet</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">否</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">否</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">2026 / 2027</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">不提供季度營收／EPS 指引；維持 2026 CapEx <b>$195–205B</b>（預期 2027 續升），並提醒匯率對廣告逆風與 TPU 放量</td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">TSLA <span class="text-slate-400 font-normal">Tesla</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">否</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">否</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">2026</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">不提供季度營收／EPS 指引；2026 CapEx 展望調回 <b>$20B+</b>，著重 FSD / Robotaxi / 儲能產能進度</td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">SPCX <span class="text-slate-400 font-normal">SpaceX</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">無官方</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">無官方</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">--</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">公開多年度預估（如 2026 EPS 中位數 $0.36）屬 FactSet 等第三方分析師共識，非公司官方財測</td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-2.5 pr-3 font-semibold">ANT <span class="text-slate-400 font-normal">Anthropic</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">無官方</span></td>
+              <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/25">無官方</span></td>
+              <td class="py-2.5 px-2 tabular-nums text-slate-500 dark:text-slate-400">--</td>
+              <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">目前公開資料中未查獲公司釋出的未來單季營收或 EPS 財測</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+          註：「可推算」係指公司已提供營收、毛利率／營業利益率或費用、業外與稅率假設，可回推管理層隱含的 EPS 區間（例如：<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">(營收 × 毛利率 − 營業費用 + 業外) × (1 − 稅率) ÷ 稀釋股數</code>）。資料來源：各公司最新官方財報新聞稿／法說會（Micron Q1 FY27、NVIDIA Q3 FY27、Microsoft FY27 Q1、Meta Q3 2026、Palantir Q3 2026、Broadcom Q4 FY26、Alphabet Q3 2026、Tesla Q3 2026）。
+        </p>
       </div>
     </section>
 
@@ -759,7 +1185,7 @@
       { id: 'brk', tab: 'valuation', label: '波克夏現金比', val: '28.9%', badge: '高現金', tone: 'amber', sub: '2026 Q3 · $377.4B' },
       { id: 'pe', tab: 'valuation', label: 'S&P 500 本益比', val: '25.11×', badge: '偏高', tone: 'rose', sub: '12/28 · 均值 16.2×' },
       { id: 'aaii', tab: 'valuation', label: 'AAII 散戶現金比', val: '15.8%', badge: '低現金', tone: 'rose', sub: '2026/11 · 均值 22.0%' },
-      { id: 'buf', tab: 'extra', label: '巴菲特指標', val: '252.4%', badge: '偏貴', tone: 'rose', sub: '12/28 · 調整後 122%' }
+      { id: 'ndxpe', tab: 'valuation', label: 'NDX 本益比', val: '25.92×', badge: '偏高', tone: 'rose', sub: '12/2026 · Fwd 20.15×' }
     ];
 
     const SUMMARY_ROWS = [
@@ -768,9 +1194,13 @@
       { name: '波克夏現金水位比例', latest: '28.9%', bench: '2021–2023 區間：13.6%–15.7%', signal: '審慎', tone: 'amber', desc: '手握 $377.4B 現金與美債（保險浮存金的 2.1 倍）。' },
       { name: 'S&P 500 過去本益比', latest: '25.11×', bench: '長期均值 16.2× · 近 10 年 25.0×', signal: '偏高', tone: 'rose', desc: '雖較 2025 年 29.1× 回落，相較長期歷史仍偏高。' },
       { name: 'AAII 散戶現金持有比', latest: '15.8%', bench: '歷史均值 22.0%', signal: '低現金', tone: 'rose', desc: '連續 48 個月低於均值；股票配置達 68.3% 偏高水準。' },
-      { name: '巴菲特指標（市值／GDP）', latest: '252.4%', bench: '全球化調整後 122%', signal: '偏貴', tone: 'rose', desc: '美股總市值相對於 $33.1T 美國 GDP 明顯偏高。' },
+      { name: '貨幣市場基金規模 (MMF)', latest: '$8.09T', bench: '2026 全年 +$355B (+4.6%)', signal: '資金充沛', tone: 'emerald', desc: '場邊現金池續創新高（ICI 2026/12/30）。' },
       { name: '席勒本益比（Shiller CAPE）', latest: '38.4×', bench: '長期均值 17.3×（1999：44.2×）', signal: '昂貴', tone: 'rose', desc: '景氣調整後估值處於歷史高分位區。' },
-      { name: '美債 10Y－2Y 利差（T10Y2Y）', latest: '+0.19%', bench: '2023 均 −0.62% · 2025 均 +0.48%', signal: '觀察', tone: 'amber', desc: '已解除倒掛；10Y 殖利率 5.03% 壓縮股票風險溢酬。' }
+      { name: '美債 10Y－2Y 利差（T10Y2Y）', latest: '+0.19%', bench: '2023 均 −0.62% · 2025 均 +0.48%', signal: '觀察', tone: 'amber', desc: '已解除倒掛；10Y 殖利率 5.03% 壓縮股票風險溢酬。' },
+      { name: 'NASDAQ 100 Trailing P/E', latest: '25.92×', bench: '歷史中位數 24.56×（Fwd 20.15×）', signal: '偏高', tone: 'rose', desc: '科技股核心估值參考，較去年回落 25.7%。' },
+      { name: '高收益債信用利差（HY OAS）', latest: '3.51%', bench: '壓力警戒 > 4.5%（2025高 4.61%）', signal: '溫和', tone: 'emerald', desc: '企業信用風險尚無失控跡象。' },
+      { name: '市場寬度（S&P 500 > 200MA）', latest: '50.49%', bench: '多空分水嶺 50%', signal: '中性', tone: 'amber', desc: '約半數成分股維持在年線之上。' },
+      { name: 'CBOE 股票 Put/Call Ratio', latest: '0.55', bench: 'MA20: 0.58（恐慌低點 > 1.0）', signal: '偏樂觀', tone: 'rose', desc: '短線買 Call 偏多、避險部位相對偏低。' },
     ];
 
     const CHECKLIST_ITEMS = [
@@ -778,7 +1208,7 @@
       { id: 'c_cape', label: '席勒本益比（CAPE）', val: '38.4×', caution: 90, checked: true },
       { id: 'c_brk', label: '波克夏現金水位比例', val: '28.9%', caution: 80, checked: true },
       { id: 'c_aaii', label: 'AAII 散戶現金持有比', val: '15.8%', caution: 70, checked: true },
-      { id: 'c_buf', label: '巴菲特指標', val: '252.4%', caution: 95, checked: true },
+      { id: 'c_bofa', label: 'BofA 基金經理人現金比', val: '3.5%', caution: 90, checked: true },
       { id: 'c_fg', label: 'CNN 恐懼與貪婪', val: '52（中性）', caution: 50, checked: true },
       { id: 'c_vix', label: 'VIX 恐慌指數', val: '15.55', caution: 35, checked: true },
       { id: 'c_ycs', label: '美債 10Y－2Y 利差', val: '+0.19%', caution: 55, checked: true },
@@ -793,6 +1223,7 @@
       vixRange: 'ALL',
       vixDetailRange: 'ALL',
       showSpOverlay: true,
+      showNdxOverlay: true,
       brkMode: 'ratio',
       peMode: 'both'
     };
@@ -855,6 +1286,357 @@
     // =========================================================================
     // RENDER STATIC/DYNAMIC DOM SECTIONS
     // =========================================================================
+    
+    const NDX_OVERLAY_SERIES = [
+      ['2024-01-05',16305.98],['2024-01-26',17421.01],['2024-02-09',17962.41],['2024-02-16',17685.98],
+      ['2024-03-01',18302.91],['2024-03-22',18339.44],['2024-04-05',18108.46],['2024-04-12',18003.49],
+      ['2024-04-26',17718.30],['2024-05-03',17890.79],['2024-05-17',18546.23],['2024-06-07',19000.95],
+      ['2024-06-28',19682.87],['2024-07-12',20331.49],['2024-08-02',18440.85],['2024-08-23',19720.87],
+      ['2024-09-13',19514.59],['2024-09-27',20008.62],['2024-10-18',20324.04],['2024-11-08',21117.18],
+      ['2024-12-13',21780.25],['2025-01-03',21326.16],['2025-01-31',21478.05],['2025-02-21',21614.08],
+      ['2025-03-21',19753.97],['2025-04-17',18258.09],['2025-05-09',20061.45],['2025-06-13',21631.04],
+      ['2025-07-25',23272.25],['2025-08-29',23415.42],['2025-09-19',24626.25],['2025-10-10',24221.75],
+      ['2025-10-24',25358.16],['2025-11-14',25008.24],['2025-12-05',25692.05],['2025-12-26',25644.39],
+      ['2026-01-09',25766.26],['2026-01-16',25529.26],['2026-01-30',25552.39],['2026-02-20',25012.62],
+      ['2026-03-06',24643.02],['2026-03-13',24380.73],['2026-03-27',23132.77],['2026-04-02',24045.53],
+      ['2026-04-17',26672.43],['2026-05-01',27710.36],['2026-05-08',29234.99],['2026-05-22',29481.64],
+      ['2026-05-29',30333.18],['2026-06-12',29635.95],['2026-07-17',28592.66],['2026-08-07',29722.30],
+      ['2026-08-28',29433.43],['2026-09-11',29368.44],['2026-09-18',29644.17],['2026-10-02',30807.93],
+      ['2026-10-09',30883.15],['2026-10-23',28957.53],['2026-11-13',27943.74],['2026-11-27',26726.39],
+      ['2026-12-04',26895.39],['2026-12-18',27826.76],['2026-12-24',28003.51],['2026-12-31',27264.36]
+    ];
+    const NDX_BY_DATE = Object.fromEntries(NDX_OVERLAY_SERIES);
+
+    const CNN_2026_TREND = [
+      { d: '2026-03 低點', v: 14 },
+      { d: '2026-04 反彈', v: 49.1 },
+      { d: '2026-04中 貪婪', v: 56.5 },
+      { d: '2026 高點', v: 71 },
+      { d: '2026-10初 創高', v: 47 },
+      { d: '2026-10-09', v: 46 },
+      { d: '2026-10-15', v: 30 },
+      { d: '2026-10-16 急殺', v: 18 },
+      { d: '2026-12-28', v: 52 }
+    ];
+
+    const AAII_CASH_TREND = [
+      { d: '歷史均值', v: 22.0 },
+      { d: '2025/11', v: 14.83 },
+      { d: '2026/10', v: 13.31 },
+      { d: '2026/11', v: 15.76 }
+    ];
+
+    const HY_OAS_SERIES = [
+      { d: '2025/01 低點', v: 2.59 },
+      { d: '2025/04 高點', v: 4.61 },
+      { d: '2026/12/22', v: 3.58 },
+      { d: '2026/12/23', v: 3.55 },
+      { d: '2026/12/24', v: 3.53 },
+      { d: '2026/12/28', v: 3.52 },
+      { d: '2026/12/29', v: 3.51 }
+    ];
+
+    const BREADTH_200MA = [
+      { d: '11/27', v: 59.64 }, { d: '11/30', v: 57.65 }, { d: '12/01', v: 58.44 }, { d: '12/02', v: 60.83 },
+      { d: '12/03', v: 61.75 }, { d: '12/04', v: 60.27 }, { d: '12/07', v: 58.08 }, { d: '12/08', v: 57.28 },
+      { d: '12/09', v: 56.88 }, { d: '12/10', v: 50.89 }, { d: '12/11', v: 49.10 }, { d: '12/14', v: 46.91 },
+      { d: '12/15', v: 43.73 }, { d: '12/16', v: 43.73 }, { d: '12/17', v: 47.51 }, { d: '12/18', v: 50.09 },
+      { d: '12/21', v: 51.49 }, { d: '12/22', v: 52.68 }, { d: '12/23', v: 54.67 }, { d: '12/24', v: 58.25 },
+      { d: '12/31', v: 50.49 }
+    ];
+
+    const LIVE_METRICS = {
+      fg: 52,
+      vix: 15.55,
+      brkCash: 28.9,
+      spPe: 25.11,
+      ndxPe: 25.92,
+      aaiiCash: 15.8,
+      buffett: 252.4,
+      hyOas: 3.51,
+      breadth: 50.49,
+      eqPc: 0.55
+    };
+
+    function renderTodayAdvice() {
+      const box = document.getElementById('todayAdviceCard');
+      if (!box) return;
+      const m = LIVE_METRICS;
+      let badge, title, advice, toneCls, fgTip;
+      if (m.fg <= 25) {
+        badge = '極度恐懼 · 觀察低點加碼';
+        title = '可能接近短期相對低點，可考慮小額分批買進';
+        toneCls = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+        fgTip = `CNN 指數落在極度恐懼 (${m.fg})，歷史上如 2026/03 (14) 與 2026/10/16 (18) 多對應短期反彈起點。`;
+        advice = '建議採分批小額投入核心標的（QQQ / S&P 500 / 龍頭科技股），同時保留現金以應對恐慌延續風險。';
+      } else if (m.fg >= 55) {
+        badge = m.fg >= 75 ? '極度貪婪 · 過熱減碼' : '貪婪區間 · 謹慎分批獲利';
+        title = '市場情緒偏熱，留意追高風險並考慮小幅減碼';
+        toneCls = 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30';
+        fgTip = `CNN 指數位於貪婪區 (${m.fg})，短期買盤擁擠、下檔保護較弱。`;
+        advice = '建議停止追價並適度分批獲利了結、拉高現金水位；等待情緒降溫回到恐懼區再回補。';
+      } else {
+        badge = '中性觀望 · 紀律持有';
+        title = '情緒中性但估值偏貴，維持核心持股並保留機動現金';
+        toneCls = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        fgTip = `CNN 恐懼與貪婪目前為 ${m.fg}（中性），未觸及 ≤25 買點或 ≥55 過熱賣點。`;
+        advice = '建議科技股部位維持紀律定期定額、避免一次重壓追高；保留 20%–30% 現金等待 CNN 跌入極度恐懼 (≤25) 再小額分批加碼。';
+      }
+
+      box.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400">今日建議操作</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${toneCls}">${badge}</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">（綜合 10 項指標自動判定 · 僅供投資參考）</span>
+            </div>
+            <h2 class="text-sm sm:text-base font-bold">${title}</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${fgTip} ${advice}</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0 text-[11px]">
+            <div class="rounded-lg bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5">
+              <span class="text-slate-400 block">估值壓力</span>
+              <b class="text-rose-500">SP ${m.spPe}× / NDX ${m.ndxPe}×</b>
+            </div>
+            <div class="rounded-lg bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5">
+              <span class="text-slate-400 block">聰明錢 vs 散戶</span>
+              <b class="text-amber-500">波克夏 ${m.brkCash}% / 散戶 ${m.aaiiCash}%</b>
+            </div>
+            <div class="rounded-lg bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5">
+              <span class="text-slate-400 block">信用與寬度</span>
+              <b class="text-emerald-500">OAS ${m.hyOas}% / 寬度 ${m.breadth}%</b>
+            </div>
+            <div class="rounded-lg bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5">
+              <span class="text-slate-400 block">選擇權情緒</span>
+              <b class="text-rose-500">P/C ${m.eqPc} · VIX ${m.vix}</b>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildOverviewFgTrendChart() {
+      destroyChart('overviewFgTrendChart');
+      const ctx = document.getElementById('overviewFgTrendChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.overviewFgTrendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: CNN_2026_TREND.map(x => x.d),
+          datasets: [{
+            label: 'CNN 恐懼與貪婪',
+            data: CNN_2026_TREND.map(x => x.v),
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2,
+            pointRadius: 3,
+            pointBackgroundColor: CNN_2026_TREND.map(x => x.v <= 25 ? '#22c55e' : (x.v >= 55 ? '#ef4444' : '#f59e0b'))
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 5, font: { size: 9 } } },
+            y: { min: 0, max: 100, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 9 } } }
+          }
+        },
+        plugins: [horizontalLinePlugin([
+          { value: 25, color: 'rgba(34,197,94,0.75)', label: '≤25 小額加碼區' },
+          { value: 55, color: 'rgba(244,63,94,0.7)', label: '≥55 過熱減碼區' }
+        ])]
+      });
+    }
+
+    function buildOverviewAaiiTrendChart() {
+      destroyChart('overviewAaiiTrendChart');
+      const ctx = document.getElementById('overviewAaiiTrendChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.overviewAaiiTrendChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: AAII_CASH_TREND.map(x => x.d),
+          datasets: [{
+            label: '現金比例 (%)',
+            data: AAII_CASH_TREND.map(x => x.v),
+            backgroundColor: ['#94a3b8', '#38bdf8', '#f59e0b', '#6366f1'],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, font: { size: 9 } } },
+            y: { beginAtZero: true, max: 28, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 9 }, callback: v => v + '%' } }
+          }
+        },
+        plugins: [horizontalLinePlugin([{ value: 22, color: 'rgba(148,163,184,0.75)', label: '均值 22%' }])]
+      });
+    }
+
+    function buildNdxPeCompareChart() {
+      destroyChart('ndxPeCompareChart');
+      const ctx = document.getElementById('ndxPeCompareChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.ndxPeCompareChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['NASDAQ 100 P/E', 'NDX 歷史中位數', 'NDX Forward P/E', 'S&P 500 P/E', 'SP500 長期均值'],
+          datasets: [{
+            label: '本益比倍數 (×)',
+            data: [25.92, 24.56, 20.15, 25.11, 16.2],
+            backgroundColor: ['#06b6d4', '#64748b', '#6366f1', '#ec4899', '#22c55e'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, font: { size: 10 } } },
+            y: { beginAtZero: true, max: 32, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => v + '×' } }
+          }
+        }
+      });
+    }
+
+    
+    const WRESBAL_SERIES = [
+      { d: '09/23', v: 2.930 }, { d: '09/30', v: 2.948 }, { d: '10/07', v: 3.030 }, { d: '10/14', v: 3.022 },
+      { d: '10/21', v: 2.963 }, { d: '10/28', v: 2.894 }, { d: '11/04', v: 2.930 }, { d: '11/11', v: 2.961 },
+      { d: '11/18', v: 2.980 }, { d: '11/25', v: 2.964 }, { d: '12/02', v: 2.905 }, { d: '12/09', v: 2.992 },
+      { d: '12/16', v: 2.996 }, { d: '12/23', v: 2.950 }, { d: '12/30', v: 2.962 }
+    ];
+
+    function buildReservesChart() {
+      destroyChart('reservesChart');
+      const ctx = document.getElementById('reservesChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.reservesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: WRESBAL_SERIES.map(x => x.d),
+          datasets: [{
+            label: '銀行準備金 ($T)',
+            data: WRESBAL_SERIES.map(x => x.v),
+            borderColor: '#06b6d4',
+            backgroundColor: 'rgba(6, 182, 212, 0.14)',
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 6, font: { size: 9 } } },
+            y: { min: 2.8, max: 3.1, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 9 }, callback: v => '$' + v.toFixed(2) + 'T' } }
+          }
+        }
+      });
+    }
+
+    function buildEtfFlowChart() {
+      destroyChart('etfFlowChart');
+      const ctx = document.getElementById('etfFlowChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.etfFlowChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['11/24 當週 (前週)', '12/02 當週 (最新)'],
+          datasets: [{
+            label: '股票型基金淨流向 ($B)',
+            data: [-4.84, 26.29],
+            backgroundColor: ['#f43f5e', '#22c55e'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, font: { size: 10 } } },
+            y: { grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => (v >= 0 ? '+' : '') + '$' + v + 'B' } }
+          }
+        }
+      });
+    }
+
+    function buildHyOasChart() {
+      destroyChart('hyOasChart');
+      const ctx = document.getElementById('hyOasChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.hyOasChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: HY_OAS_SERIES.map(x => x.d),
+          datasets: [{
+            label: 'HY OAS (%)',
+            data: HY_OAS_SERIES.map(x => x.v),
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34, 197, 94, 0.14)',
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2.2,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, font: { size: 10 } } },
+            y: { min: 2, max: 5.5, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => v.toFixed(1) + '%' } }
+          }
+        },
+        plugins: [horizontalLinePlugin([{ value: 4.5, color: 'rgba(244,63,94,0.8)', label: '壓力警戒 4.5%' }])]
+      });
+    }
+
+    function buildBreadthChart() {
+      destroyChart('breadthChart');
+      const ctx = document.getElementById('breadthChart');
+      if (!ctx) return;
+      const t = getThemeColors();
+      charts.breadthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: BREADTH_200MA.map(x => x.d),
+          datasets: [{
+            label: '站上 200 日線比例 (%)',
+            data: BREADTH_200MA.map(x => x.v),
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+            fill: true,
+            tension: 0.25,
+            borderWidth: 2.2,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: t.text, maxTicksLimit: 8, font: { size: 10 } } },
+            y: { min: 30, max: 75, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => v + '%' } }
+          }
+        },
+        plugins: [horizontalLinePlugin([{ value: 50, color: 'rgba(148,163,184,0.7)', label: '50% 多空分水嶺' }])]
+      });
+    }
+
     function renderKPIs() {
       const el = document.getElementById('kpiStrip');
       el.innerHTML = KPI_ITEMS.map(k => `
@@ -924,7 +1706,7 @@
     // =========================================================================
     // CHART BUILDERS
     // =========================================================================
-    function buildVixChart(canvasId, range, showSp) {
+    function buildVixChart(canvasId, range, showSp, showNdx = false) {
       destroyChart(canvasId);
       const ctx = document.getElementById(canvasId);
       if (!ctx) return;
@@ -970,6 +1752,25 @@
           grid: { drawOnChartArea: false },
           ticks: { color: t.text, font: { size: 10 } },
           title: { display: true, text: 'S&P 500', color: '#6366f1', font: { size: 10, weight: '600' } }
+        };
+      }
+      if (showNdx) {
+        datasets.push({
+          label: 'NASDAQ 100 (NDX)',
+          data: rows.map(r => NDX_BY_DATE[r.d] != null ? NDX_BY_DATE[r.d] : null),
+          borderColor: '#06b6d4',
+          borderWidth: 2,
+          spanGaps: true,
+          tension: 0.2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          yAxisID: 'y2'
+        });
+        scales.y2 = {
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { color: '#06b6d4', font: { size: 9 } },
+          title: { display: true, text: 'NDX', color: '#06b6d4', font: { size: 9, weight: '600' } }
         };
       }
       charts[canvasId] = new Chart(ctx, {
@@ -1058,7 +1859,7 @@
             y: { grid: { color: t.grid }, ticks: { color: t.text, font: { size: 10 }, callback: v => v + '×' } }
           }
         },
-        plugins: [horizontalLinePlugin([{ value: 16.2, color: 'rgba(34, 197, 94, 0.8)', label: '1871–2025 均值 16.2×' }])]
+        plugins: [horizontalLinePlugin([{ value: 16.2, color: 'rgba(34, 197, 94, 0.8)', label: 'SP500 長期均值 16.2×' }, { value: 25.92, color: 'rgba(6, 182, 212, 0.85)', label: 'NDX 最新 P/E 25.92×' }])]
       });
     }
 
@@ -1213,7 +2014,8 @@
           tension: 0.25,
           pointRadius: 3
         });
-        hlines.push({ value: 16.2, color: 'rgba(236, 72, 153, 0.6)', label: 'P/E 長期均值 (16.2×)' });
+        hlines.push({ value: 16.2, color: 'rgba(236, 72, 153, 0.6)', label: 'SP500 P/E 長期均值 (16.2×)' });
+        hlines.push({ value: 25.92, color: 'rgba(6, 182, 212, 0.85)', label: 'NASDAQ 100 最新 P/E (25.92×)' });
       }
       if (mode === 'cape' || mode === 'both') {
         datasets.push({
@@ -1910,12 +2712,481 @@
       });
     }
 
+    
+    const TECH10_DATA = [
+      { sym: 'NVDA',  name: 'NVIDIA',       price: '$134.85', chg: '-1.33%', mcap: '$3.24T', eps: '$9.31',   pe: '14.49×', fpe: '9.3×',    note: 'Q3 Rev $115.8B；FY27E $423B / FY28E $727B' },
+      { sym: 'MSFT',  name: 'Microsoft',    price: '$457.31', chg: '-1.05%', mcap: '$3.40T', eps: '$19.15',  pe: '23.88×', fpe: '--',      note: '2026 CapEx $175B；Q2 FCF 約 $19.6B' },
+      { sym: 'GOOGL', name: 'Alphabet',     price: '$281.25', chg: '-0.42%', mcap: '$3.44T', eps: '$19.15',  pe: '14.68×', fpe: '--',      note: '2026 CapEx $195–205B；Q2 FCF 首度轉負' },
+      { sym: 'TSLA',  name: 'Tesla',        price: '$389.99', chg: '+0.63%', mcap: '$1.54T', eps: '$0.91',   pe: '428.8×', fpe: '~194×',   note: 'Q3 FCF $1.53B；2027E EPS $2.00 / Rev $122.1B' },
+      { sym: 'SPCX',  name: 'SpaceX',       price: '$152.34', chg: '+0.89%', mcap: '$2.07T', eps: '-$0.25',  pe: 'N/A',    fpe: 'N/A',     note: '虧損中；52週 $104.83 – $225.64' },
+      { sym: 'META',  name: 'Meta',         price: '$703.13', chg: '-0.29%', mcap: '$1.83T', eps: '$29.34',  pe: '23.97×', fpe: '--',      note: 'Q3 OCF $32.8B / CapEx $34.9B / FCF -$2.1B' },
+      { sym: 'PLTR',  name: 'Palantir',     price: '$210.54', chg: '-1.12%', mcap: '$507.3B',eps: '$1.43',   pe: '147.6×', fpe: '~75×',    note: 'Q3 Rev $2.3B (+96% YoY)；全年指引 $8.53B' },
+      { sym: 'AVGO',  name: 'Broadcom',     price: '$386.85', chg: '-1.74%', mcap: '$1.85T', eps: '$9.31',   pe: '41.55×', fpe: '--',      note: 'FY26 FCF $45.28B；Q4 AI 營收 $22.3B' },
+      { sym: 'MU',    name: 'Micron',       price: '$680.03', chg: '-2.61%', mcap: '$768.9B',eps: '$110.83', pe: '6.14×',  fpe: '--',      note: '52週 $295.03 – $1,255.00；記憶體循環高獲利' },
+      { sym: 'ANT',   name: 'Anthropic',    price: '$144.70', chg: '-5.65%', mcap: '$1.89T', eps: '-$9.15',  pe: 'N/A',    fpe: 'N/A',     note: '虧損中；52週 $73.85 – $161.87' }
+    ];
+
+    
+    // =========================================================================
+    // TRADINGVIEW-STYLE EARNINGS SURPRISE DOT CHART (VERIFIED + GUIDANCE)
+    // =========================================================================
+    const TV_EARN_DATA = {
+      NVDA: {
+        name: 'NVIDIA (NVDA)',
+        nextDate: 'Next: Feb 24, 2027',
+        note: '近 12 季 EPS 實際 vs 預期來源：AlphaQuery（Zacks 共識）；Q4 FY27E $2.82 係由官方財測中位數推算（營收 $130B × 毛利率 71.5% − 費用 $10.7B，稅率 17%、股數 24.186B）。',
+        eps: [
+          { q: "Q4 '24", date: 'Feb 21, 2024', actual: 0.49, est: 0.42, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'May 22, 2024', actual: 0.58, est: 0.51, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Aug 28, 2024', actual: 0.65, est: 0.60, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Nov 20, 2024', actual: 0.78, est: 0.70, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Feb 26, 2025', actual: 0.85, est: 0.79, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'May 28, 2025', actual: 0.77, est: 0.80, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Aug 27, 2025', actual: 0.99, est: 0.94, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Nov 19, 2025', actual: 1.24, est: 1.18, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26", date: 'Feb 25, 2026', actual: 1.57, est: 1.45, estLabel: 'Zacks 共識' },
+          { q: "Q1 '27", date: 'May 20, 2026', actual: 1.87, est: 1.70, estLabel: 'Zacks 共識' },
+          { q: "Q2 '27", date: 'Aug 26, 2026', actual: 2.22, est: 2.09, estLabel: 'Zacks 共識' },
+          { q: "Q3 '27", date: 'Nov 17, 2026', actual: 2.68, est: 2.47, estLabel: 'Zacks 共識' },
+          { q: "Q4 '27E", date: 'Feb 24, 2027 (預估)', actual: null, est: 2.82, estLabel: '官方財測推算' }
+        ],
+        rev: [
+          { q: "Q3 '26", date: 'Nov 19, 2025', actual: 57.0, est: 54.0, estLabel: '官方財測中位數' },
+          { q: "Q4 '26", date: 'Feb 25, 2026', actual: 68.1, est: 65.0, estLabel: '官方財測中位數' },
+          { q: "Q1 '27", date: 'May 20, 2026', actual: 81.6, est: 78.0, estLabel: '官方財測中位數' },
+          { q: "Q2 '27", date: 'Aug 26, 2026', actual: 96.2, est: 91.0, estLabel: '官方財測中位數' },
+          { q: "Q3 '27", date: 'Nov 17, 2026', actual: 115.8, est: 108.7, estLabel: 'yfinance 共識' },
+          { q: "Q4 '27E", date: 'Feb 24, 2027 (預估)', actual: null, est: 130.0, estLabel: '官方財測中位數 (±3%)' }
+        ]
+      },
+      MU: {
+        name: 'Micron (MU)',
+        nextDate: 'Next: Mar 17, 2027',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識）；Q2 FY27E 官方財測中位數為 $43.50（±$1.00，Zacks 共識 $43.29），營收財測 $68.0B（±$1.5B）。',
+        eps: [
+          { q: "Q2 '24", date: 'Mar 20, 2024', actual: 0.27, est: -0.42, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Jun 26, 2024', actual: 0.43, est: 0.38, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Sep 25, 2024', actual: 0.99, est: 0.97, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'Dec 18, 2024', actual: 1.62, est: 1.60, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Mar 20, 2025', actual: 1.41, est: 1.29, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Jun 25, 2025', actual: 1.73, est: 1.43, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Sep 23, 2025', actual: 2.86, est: 2.67, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'Dec 17, 2025', actual: 4.61, est: 3.67, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Mar 18, 2026', actual: 12.08, est: 8.64, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Jun 24, 2026', actual: 24.89, est: 20.98, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26", date: 'Sep 30, 2026', actual: 33.19, est: 31.41, estLabel: 'Zacks 共識' },
+          { q: "Q1 '27", date: 'Dec 17, 2026', actual: 39.65, est: 38.23, estLabel: 'Zacks 共識' },
+          { q: "Q2 '27E", date: 'Mar 17, 2027 (預估)', actual: null, est: 43.50, estLabel: '官方財測 (Zacks $43.29)' }
+        ],
+        rev: [
+          { q: "Q4 '26", date: 'Sep 30, 2026', actual: 54.23, est: null, estLabel: '' },
+          { q: "Q1 '27", date: 'Dec 17, 2026', actual: 63.61, est: null, estLabel: '' },
+          { q: "Q2 '27E", date: 'Mar 17, 2027 (預估)', actual: null, est: 68.00, estLabel: '官方財測中位數 (±1.5B)' }
+        ]
+      },
+      MSFT: {
+        name: 'Microsoft (MSFT)',
+        nextDate: 'Next: Jan 27, 2027',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識）；FY27 Q2E 官方財測推算 EPS 為 $4.82（Zacks 共識 $4.86），營收指引中位數 $96.55B。',
+        eps: [
+          { q: "Q2 '24", date: 'Jan 30, 2024', actual: 2.93, est: 2.76, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Apr 25, 2024', actual: 2.94, est: 2.81, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Jul 30, 2024', actual: 2.95, est: 2.90, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'Oct 30, 2024', actual: 3.30, est: 3.08, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Jan 29, 2025', actual: 3.23, est: 3.11, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Apr 30, 2025', actual: 3.46, est: 3.20, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Jul 30, 2025', actual: 3.65, est: 3.35, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'Oct 29, 2025', actual: 4.13, est: 3.65, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Jan 28, 2026', actual: 4.14, est: 3.88, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Apr 29, 2026', actual: 4.27, est: 4.07, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26", date: 'Jul 29, 2026', actual: 4.74, est: 4.21, estLabel: 'Zacks 共識' },
+          { q: "Q1 '27", date: 'Oct 28, 2026', actual: 4.89, est: 4.71, estLabel: 'Zacks 共識' },
+          { q: "Q2 '27E", date: 'Jan 27, 2027 (預估)', actual: null, est: 4.82, estLabel: '官方財測推算 (Zacks $4.86)' }
+        ],
+        rev: [
+          { q: "Q3 '26", date: 'Apr 29, 2026', actual: 82.9, est: 81.4, estLabel: '市場共識' },
+          { q: "Q1 '27", date: 'Oct 28, 2026', actual: 92.3, est: 90.6, estLabel: '市場共識' },
+          { q: "Q2 '27E", date: 'Jan 27, 2027 (預估)', actual: null, est: 96.55, estLabel: '官方財測中位數' }
+        ]
+      },
+      META: {
+        name: 'Meta (META)',
+        nextDate: 'Next: Jan 27, 2027',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識，已排除一次性訴訟提列）；Q4 2026E EPS $8.12（Zacks 共識），官方營收財測 $73–76B。',
+        eps: [
+          { q: "Q4 '23", date: 'Feb 01, 2024', actual: 5.33, est: 4.83, estLabel: 'Zacks 共識' },
+          { q: "Q1 '24", date: 'Apr 24, 2024', actual: 4.71, est: 4.32, estLabel: 'Zacks 共識' },
+          { q: "Q2 '24", date: 'Jul 31, 2024', actual: 5.16, est: 4.70, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Oct 30, 2024', actual: 6.03, est: 5.19, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Jan 29, 2025', actual: 8.02, est: 6.68, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'Apr 30, 2025', actual: 6.43, est: 5.22, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Jul 30, 2025', actual: 7.14, est: 5.83, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Oct 29, 2025', actual: 7.25, est: 6.61, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Jan 28, 2026', actual: 8.88, est: 8.21, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'Apr 29, 2026', actual: 7.31, est: 6.71, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Jul 29, 2026', actual: 6.18, est: 7.10, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Oct 21, 2026', actual: 7.40, est: 6.52, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26E", date: 'Jan 27, 2027 (預估)', actual: null, est: 8.12, estLabel: 'Zacks 共識' }
+        ],
+        rev: [
+          { q: "Q1 '26", date: 'Apr 29, 2026', actual: 56.3, est: 55.4, estLabel: '市場共識' },
+          { q: "Q4 '26E", date: 'Jan 27, 2027 (預估)', actual: null, est: 74.5, estLabel: '官方財測中位數 ($73-76B)' }
+        ]
+      },
+      PLTR: {
+        name: 'Palantir (PLTR)',
+        nextDate: 'Next: Feb 01, 2027',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識，含股權激勵費用口徑）；Q4 2026E EPS $0.41（Zacks 共識），官方營收財測 $2.649–2.653B。',
+        eps: [
+          { q: "Q4 '23", date: 'Feb 05, 2024', actual: 0.03, est: 0.04, estLabel: 'Zacks 共識' },
+          { q: "Q1 '24", date: 'May 06, 2024', actual: 0.04, est: 0.04, estLabel: 'Zacks 共識' },
+          { q: "Q2 '24", date: 'Aug 05, 2024', actual: 0.03, est: 0.04, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Nov 04, 2024', actual: 0.06, est: 0.05, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Feb 03, 2025', actual: -0.01, est: 0.05, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'May 05, 2025', actual: 0.04, est: 0.08, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Aug 04, 2025', actual: 0.13, est: 0.08, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Nov 03, 2025', actual: 0.18, est: 0.12, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Feb 02, 2026', actual: 0.24, est: 0.17, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'May 04, 2026', actual: 0.25, est: 0.22, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Aug 03, 2026', actual: 0.31, est: 0.28, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Nov 02, 2026', actual: 0.32, est: 0.32, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26E", date: 'Feb 01, 2027 (預估)', actual: null, est: 0.41, estLabel: 'Zacks 共識' }
+        ],
+        rev: [
+          { q: "Q3 '26", date: 'Nov 02, 2026', actual: 2.313, est: 2.180, estLabel: '市場共識' },
+          { q: "Q4 '26E", date: 'Feb 01, 2027 (預估)', actual: null, est: 2.651, estLabel: '官方財測中位數' }
+        ]
+      },
+      GOOGL: {
+        name: 'Alphabet (GOOGL)',
+        nextDate: '無官方季度營收/EPS財測',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識）。註：2026 Q1–Q2 含一次性投資利得，Q3 2026 則受未實現損失影響導致實際 EPS 低于預期。',
+        eps: [
+          { q: "Q4 '23", date: 'Jan 30, 2024', actual: 1.64, est: 1.60, estLabel: 'Zacks 共識' },
+          { q: "Q1 '24", date: 'Apr 25, 2024', actual: 1.89, est: 1.49, estLabel: 'Zacks 共識' },
+          { q: "Q2 '24", date: 'Jul 23, 2024', actual: 1.89, est: 1.85, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Oct 29, 2024', actual: 2.12, est: 1.83, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Feb 04, 2025', actual: 2.15, est: 2.12, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'Apr 24, 2025', actual: 2.81, est: 2.02, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Jul 23, 2025', actual: 2.31, est: 2.15, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Oct 29, 2025', actual: 2.87, est: 2.26, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Feb 04, 2026', actual: 2.82, est: 2.57, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'Apr 29, 2026', actual: 5.11, est: 2.64, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Jul 22, 2026', actual: 9.11, est: 2.88, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Oct 28, 2026', actual: 2.12, est: 2.94, estLabel: 'Zacks 共識' }
+        ],
+        rev: [
+          { q: "Q1 '26", date: 'Apr 29, 2026', actual: 109.9, est: 107.2, estLabel: '市場共識' },
+          { q: "Q3 '26", date: 'Oct 28, 2026', actual: 127.6, est: null, estLabel: '' }
+        ]
+      },
+      TSLA: {
+        name: 'Tesla (TSLA)',
+        nextDate: 'Next: Jan 27, 2027',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識，含股權激勵費用口徑）；Q4 2026E EPS $0.25（Zacks 共識）。',
+        eps: [
+          { q: "Q4 '23", date: 'Jan 24, 2024', actual: 0.57, est: 0.60, estLabel: 'Zacks 共識' },
+          { q: "Q1 '24", date: 'Apr 23, 2024', actual: 0.35, est: 0.35, estLabel: 'Zacks 共識' },
+          { q: "Q2 '24", date: 'Jul 23, 2024', actual: 0.42, est: 0.46, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Oct 23, 2024', actual: 0.62, est: 0.46, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Jan 29, 2025', actual: 0.66, est: 0.62, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'Apr 22, 2025', actual: 0.15, est: 0.35, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Jul 23, 2025', actual: 0.27, est: 0.29, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Oct 22, 2025', actual: 0.37, est: 0.41, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Jan 28, 2026', actual: 0.31, est: 0.34, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'Apr 22, 2026', actual: 0.18, est: 0.21, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Jul 22, 2026', actual: 0.04, est: 0.32, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Oct 21, 2026', actual: 0.20, est: 0.22, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26E", date: 'Jan 27, 2027 (預估)', actual: null, est: 0.25, estLabel: 'Zacks 共識' }
+        ],
+        rev: [
+          { q: "Q3 '26", date: 'Oct 21, 2026', actual: 28.05, est: 28.44, estLabel: '市場共識' }
+        ]
+      },
+      AVGO: {
+        name: 'Broadcom (AVGO)',
+        nextDate: '官方提供 Q1 FY27 營收財測',
+        note: '近 12 季 EPS 來源：AlphaQuery（Zacks 共識，含股權激勵費用口徑）；官方預期 Q1 FY27 合併營收 $38.7B（年增 100%）。',
+        eps: [
+          { q: "Q1 '24", date: 'Mar 07, 2024', actual: 0.86, est: 0.89, estLabel: 'Zacks 共識' },
+          { q: "Q2 '24", date: 'Jun 12, 2024', actual: 0.87, est: 0.82, estLabel: 'Zacks 共識' },
+          { q: "Q3 '24", date: 'Sep 05, 2024', actual: 1.02, est: 0.95, estLabel: 'Zacks 共識' },
+          { q: "Q4 '24", date: 'Dec 12, 2024', actual: 1.25, est: 1.13, estLabel: 'Zacks 共識' },
+          { q: "Q1 '25", date: 'Mar 06, 2025', actual: 1.40, est: 1.27, estLabel: 'Zacks 共識' },
+          { q: "Q2 '25", date: 'Jun 05, 2025', actual: 1.33, est: 1.35, estLabel: 'Zacks 共識' },
+          { q: "Q3 '25", date: 'Sep 04, 2025', actual: 1.26, est: 1.35, estLabel: 'Zacks 共識' },
+          { q: "Q4 '25", date: 'Dec 11, 2025', actual: 1.61, est: 1.49, estLabel: 'Zacks 共識' },
+          { q: "Q1 '26", date: 'Mar 04, 2026', actual: 1.76, est: 1.67, estLabel: 'Zacks 共識' },
+          { q: "Q2 '26", date: 'Jun 03, 2026', actual: 2.17, est: 2.02, estLabel: 'Zacks 共識' },
+          { q: "Q3 '26", date: 'Sep 02, 2026', actual: 3.03, est: 2.83, estLabel: 'Zacks 共識' },
+          { q: "Q4 '26", date: 'Dec 09, 2026', actual: 3.60, est: 3.45, estLabel: 'Zacks 共識' }
+        ],
+        rev: [
+          { q: "Q1 '27E", date: '下一季財測', actual: null, est: 38.7, estLabel: '官方財測' }
+        ]
+      }
+    };
+    let tvEarnTicker = 'NVDA';
+    let tvEarnMetric = 'eps';
+
+    function renderTvEarnChart() {
+      const cfg = TV_EARN_DATA[tvEarnTicker];
+      if (!cfg) return;
+      const t = getThemeColors();
+      const titleEl = document.getElementById('tvEarnTitle');
+      const nextEl = document.getElementById('tvEarnNext');
+      const noteEl = document.getElementById('tvEarnNote');
+      if (titleEl) titleEl.textContent = `${cfg.name} · Financials（${tvEarnMetric === 'eps' ? 'EPS 實際 vs 預期' : 'Revenue 實際 vs 預期'}）`;
+      if (nextEl) nextEl.textContent = cfg.nextDate || '';
+      if (noteEl) noteEl.textContent = cfg.note || '';
+
+      const pillBox = document.getElementById('tvEarnTickerBtns');
+      if (pillBox) {
+        pillBox.innerHTML = Object.keys(TV_EARN_DATA).map(k => {
+          const active = k === tvEarnTicker;
+          return `<button type="button" data-tv-ticker="${k}" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}">${k}</button>`;
+        }).join('');
+        pillBox.querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => { tvEarnTicker = btn.dataset.tvTicker; renderTvEarnChart(); };
+        });
+      }
+      document.querySelectorAll('.tv-metric-btn').forEach(btn => {
+        const active = btn.dataset.tvMetric === tvEarnMetric;
+        btn.className = active
+          ? 'tv-metric-btn px-3 py-1 rounded-md font-semibold bg-indigo-600 text-white transition'
+          : 'tv-metric-btn px-3 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 transition';
+        btn.onclick = () => { tvEarnMetric = btn.dataset.tvMetric; renderTvEarnChart(); };
+      });
+
+      const rows = cfg[tvEarnMetric] || [];
+      const labels = rows.map(r => r.q);
+      const estVals = rows.map(r => r.est);
+      const actVals = rows.map(r => r.actual);
+      const actColors = rows.map(r => (r.actual != null && r.est != null && r.actual < r.est) ? '#f43f5e' : '#14b8a6');
+
+      const allNums = [...estVals, ...actVals].filter(v => v != null && Number.isFinite(v));
+      const minV = allNums.length ? Math.min(0, ...allNums) : 0;
+      const maxV = allNums.length ? Math.max(...allNums) : 10;
+      const pad = (maxV - minV) * 0.18 || 1;
+
+      destroyChart('tvEarnChart');
+      const ctx = document.getElementById('tvEarnChart');
+      if (!ctx) return;
+
+      charts.tvEarnChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Estimate',
+              data: estVals,
+              showLine: false,
+              borderColor: '#94a3b8',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              pointRadius: 8,
+              pointHoverRadius: 10,
+              pointBackgroundColor: 'transparent',
+              pointBorderColor: '#94a3b8',
+              pointBorderWidth: 2,
+              order: 2
+            },
+            {
+              label: 'Actual',
+              data: actVals,
+              showLine: false,
+              pointRadius: 7,
+              pointHoverRadius: 9,
+              pointBackgroundColor: actColors,
+              pointBorderColor: actColors,
+              pointBorderWidth: 1,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1f2937',
+              borderColor: '#374151',
+              borderWidth: 1,
+              titleColor: '#e5e7eb',
+              bodyColor: '#f3f4f6',
+              padding: 12,
+              displayColors: false,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return `Date  ${rows[idx].date}`;
+                },
+                label: () => null,
+                afterBody: (items) => {
+                  const idx = items[0].dataIndex;
+                  const r = rows[idx];
+                  const unit = tvEarnMetric === 'eps' ? ' USD' : 'B USD';
+                  const fmt = v => tvEarnMetric === 'eps' ? v.toFixed(2) : v.toFixed(2);
+                  const lines = [];
+                  lines.push(`Actual    ${r.actual != null ? fmt(r.actual) + unit : '尚未公布'}`);
+                  lines.push(`Estimate  ${r.est != null ? fmt(r.est) + unit + (r.estLabel ? '  (' + r.estLabel + ')' : '') : '--'}`);
+                  if (r.actual != null && r.est != null && r.est !== 0) {
+                    const diff = r.actual - r.est;
+                    const pct = (diff / Math.abs(r.est)) * 100;
+                    const sign = diff >= 0 ? '+' : '';
+                    lines.push(`Surprise  ${sign}${fmt(diff)}${unit} (${sign}${pct.toFixed(2)}%)`);
+                  }
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: t.text, font: { size: 11, weight: '600' } }
+            },
+            y: {
+              position: 'right',
+              min: minV < 0 ? minV - pad : 0,
+              max: maxV + pad,
+              grid: { color: t.grid, borderDash: [3, 3] },
+              ticks: {
+                color: t.text,
+                font: { size: 11 },
+                callback: v => tvEarnMetric === 'eps' ? Number(v).toFixed(2) : `$${Number(v).toFixed(0)}B`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTech10Tab() {
+      renderTvEarnChart();
+      const tb = document.getElementById('tech10TableBody');
+      if (tb) {
+        tb.innerHTML = TECH10_DATA.map(r => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 pr-3"><b>${r.sym}</b> <span class="text-slate-400">${r.name}</span></td>
+            <td class="py-2.5 px-2 text-right font-semibold tabular-nums">${r.price}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums ${r.chg.startsWith('+') ? 'text-emerald-500' : 'text-rose-500'}">${r.chg}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums">${r.mcap}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums">${r.eps}</td>
+            <td class="py-2.5 px-2 text-right font-semibold tabular-nums">${r.pe}</td>
+            <td class="py-2.5 px-2 text-right font-semibold text-indigo-400 tabular-nums">${r.fpe}</td>
+            <td class="py-2.5 pl-3 text-slate-500 dark:text-slate-300">${r.note}</td>
+          </tr>
+        `).join('');
+      }
+      const t = getThemeColors();
+
+      destroyChart('tech10PeChart');
+      const peCtx = document.getElementById('tech10PeChart');
+      if (peCtx) {
+        charts.tech10PeChart = new Chart(peCtx, {
+          type: 'bar',
+          data: {
+            labels: ['MU', 'NVDA', 'GOOGL', 'MSFT', 'META', 'AVGO', 'PLTR'],
+            datasets: [
+              { label: 'Trailing P/E', data: [6.14, 14.49, 14.68, 23.88, 23.97, 41.55, 147.57], backgroundColor: '#6366f1', borderRadius: 5 },
+              { label: 'Forward P/E (已公開)', data: [null, 9.3, null, null, null, null, 75], backgroundColor: '#22c55e', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: t.text } }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.text, callback: v => v + '×' } }
+            }
+          }
+        });
+      }
+
+      destroyChart('tech10CapexChart');
+      const capCtx = document.getElementById('tech10CapexChart');
+      if (capCtx) {
+        charts.tech10CapexChart = new Chart(capCtx, {
+          type: 'bar',
+          data: {
+            labels: ['MSFT', 'GOOGL', 'META'],
+            datasets: [
+              { label: '2025 實際 ($B)', data: [117.9, 91.5, 72.2], backgroundColor: '#64748b', borderRadius: 6 },
+              { label: '2026 指引中值 ($B)', data: [175, 200, 140], backgroundColor: '#f59e0b', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: t.text } }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.text, callback: v => '$' + v + 'B' } }
+            }
+          }
+        });
+      }
+
+      destroyChart('tech10EpsSurpriseChart');
+      const epsCtx = document.getElementById('tech10EpsSurpriseChart');
+      if (epsCtx) {
+        charts.tech10EpsSurpriseChart = new Chart(epsCtx, {
+          type: 'bar',
+          data: {
+            labels: ['MSFT (FY26Q3)', 'GOOGL (26Q1*)', 'META (26Q1 Adj)'],
+            datasets: [
+              { label: '市場預期 EPS ($)', data: [4.06, 2.62, 6.72], backgroundColor: '#64748b', borderRadius: 6 },
+              { label: '實際公布 EPS ($)', data: [4.27, 5.11, 7.31], backgroundColor: '#22c55e', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: t.text } }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.text, callback: v => '$' + v } }
+            }
+          }
+        });
+      }
+
+      destroyChart('tech10NvdaRevChart');
+      const nrCtx = document.getElementById('tech10NvdaRevChart');
+      if (nrCtx) {
+        charts.tech10NvdaRevChart = new Chart(nrCtx, {
+          type: 'bar',
+          data: {
+            labels: ['FY26 實際', 'FY27E 共識', 'FY28E 共識'],
+            datasets: [{
+              label: 'NVDA 年度營收 ($B)',
+              data: [216, 423, 727],
+              backgroundColor: ['#38bdf8', '#6366f1', '#22c55e'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { backgroundColor: t.tooltipBg, titleColor: t.tooltipText, bodyColor: t.tooltipText, borderColor: t.tooltipBorder, borderWidth: 1 } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.text, callback: v => '$' + v + 'B' } }
+            }
+          }
+        });
+      }
+    }
+
     function renderActiveCharts() {
       if (state.activeTab === 'overview') {
-        buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay);
+        buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay, state.showNdxOverlay);
         buildOverviewBrkChart();
         buildOverviewPeChart();
         buildOverviewAaiiChart();
+        buildOverviewFgTrendChart();
+        buildOverviewAaiiTrendChart();
       } else if (state.activeTab === 'technicals') {
         renderTechSection();
       } else if (state.activeTab === 'sentiment') {
@@ -1925,9 +3196,16 @@
         buildDetailBrkChart(state.brkMode);
         buildDetailPeChart(state.peMode);
         buildDetailAaiiChart();
+        buildNdxPeCompareChart();
       } else if (state.activeTab === 'extra') {
         buildYieldSpreadChart();
         buildTreasuryChart();
+        buildHyOasChart();
+        buildBreadthChart();
+        buildReservesChart();
+        buildEtfFlowChart();
+      } else if (state.activeTab === 'tech10') {
+        renderTech10Tab();
       }
     }
 
@@ -1969,7 +3247,7 @@
               ? 'vix-range-btn px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white'
               : 'vix-range-btn px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300';
           });
-          buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay);
+          buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay, state.showNdxOverlay);
         });
       });
 
@@ -1979,8 +3257,20 @@
         e.currentTarget.className = state.showSpOverlay
           ? 'px-2.5 py-1 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'
           : 'px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-500';
-        buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay);
+        buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay, state.showNdxOverlay);
       });
+
+      const ndxBtn = document.getElementById('overviewNdxToggle');
+      if (ndxBtn) {
+        ndxBtn.addEventListener('click', (e) => {
+          state.showNdxOverlay = !state.showNdxOverlay;
+          e.currentTarget.textContent = `NDX：${state.showNdxOverlay ? '顯示' : '隱藏'}`;
+          e.currentTarget.className = state.showNdxOverlay
+            ? 'px-2.5 py-1 rounded-lg text-xs font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300'
+            : 'px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-500';
+          buildVixChart('overviewVixChart', state.vixRange, state.showSpOverlay, state.showNdxOverlay);
+        });
+      }
 
       document.querySelectorAll('.vix-detail-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2170,7 +3460,6 @@
 
     // Boot
     
-    // Auto-load live data.json when hosted on GitHub Pages (falls back gracefully to embedded snapshot)
     async function tryLoadLiveData() {
       try {
         const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2191,9 +3480,7 @@
           }
         }
         renderActiveCharts();
-      } catch (e) {
-        // Running standalone/offline; use built-in verified snapshot
-      }
+      } catch (e) {}
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -2202,6 +3489,7 @@
         if (saved === 'light') document.documentElement.classList.remove('dark');
       } catch (e) {}
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      renderTodayAdvice();
       renderKPIs();
       renderSummaryTable();
       renderChecklist();

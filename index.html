@@ -1361,9 +1361,8 @@
     
     function getTechCrossSignalsHtml() {
       if (typeof TECH_TICKERS === 'undefined' || typeof computeMACD === 'undefined' || typeof computeRSI === 'undefined') return '';
-      const golden = [];
-      const death = [];
-      const rsiExtremes = [];
+      const buySignals = [];
+      const sellSignals = [];
       Object.keys(TECH_TICKERS).forEach(k => {
         const obj = TECH_TICKERS[k];
         if (!obj || !obj.data || obj.data.length < 15) return;
@@ -1377,59 +1376,46 @@
             const i = n - 1 - offset;
             if (i <= 0) break;
             if (dif[i - 1] <= dea[i - 1] && dif[i] > dea[i]) {
-              golden.push({ k, label: `${k} MACD金叉${offset === 0 ? '' : `(近${offset+1}根)`}` });
+              buySignals.push({ k, label: `${k} MACD金叉${offset === 0 ? '' : `(近${offset+1}根)`}` });
               break;
             }
             if (dif[i - 1] >= dea[i - 1] && dif[i] < dea[i]) {
-              death.push({ k, label: `${k} MACD死叉${offset === 0 ? '' : `(近${offset+1}根)`}` });
+              sellSignals.push({ k, label: `${k} MACD死叉${offset === 0 ? '' : `(近${offset+1}根)`}` });
               break;
             }
           }
         }
 
-        // RSI(6) vs RSI(12) golden / death cross within last 3 bars
+        // RSI(14) overbought (>= 70) -> reduce / oversold (<= 30) -> add
         if (n >= 16) {
-          const r6 = computeRSI(closes, 6);
-          const r12 = computeRSI(closes, 12);
-          for (let offset = 0; offset < 3; offset++) {
-            const i = n - 1 - offset;
-            if (i <= 0 || r6[i - 1] == null || r12[i - 1] == null || r6[i] == null || r12[i] == null) break;
-            if (r6[i - 1] <= r12[i - 1] && r6[i] > r12[i]) {
-              golden.push({ k, label: `${k} RSI金叉${offset === 0 ? '' : `(近${offset+1}根)`}` });
-              break;
-            }
-            if (r6[i - 1] >= r12[i - 1] && r6[i] < r12[i]) {
-              death.push({ k, label: `${k} RSI死叉${offset === 0 ? '' : `(近${offset+1}根)`}` });
-              break;
-            }
-          }
           const r14 = computeRSI(closes, 14);
           const lastR14 = r14[n - 1];
+          const prevR14 = r14[n - 2];
           if (lastR14 != null && lastR14 <= 30) {
-            rsiExtremes.push({ k, type: 'buy', label: `${k} RSI14=${lastR14.toFixed(1)} 超賣` });
+            const crossed = prevR14 != null && prevR14 > 30;
+            buySignals.push({ k, label: `${k} RSI(14)=${lastR14.toFixed(1)} ${crossed ? '跌破超賣' : '超賣區'}` });
           } else if (lastR14 != null && lastR14 >= 70) {
-            rsiExtremes.push({ k, type: 'sell', label: `${k} RSI14=${lastR14.toFixed(1)} 超買` });
+            const crossed = prevR14 != null && prevR14 < 70;
+            sellSignals.push({ k, label: `${k} RSI(14)=${lastR14.toFixed(1)} ${crossed ? '突破超買' : '超買區'}` });
           }
         }
       });
 
       const mkBtn = (item, cls) => `<button type="button" onclick="window.jumpToTechTicker('${item.k}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border transition hover:opacity-80 ${cls}">${item.label}</button>`;
-      const gHtml = golden.length ? golden.map(i => mkBtn(i, 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30')).join('') : '<span class="text-[11px] text-slate-400">無</span>';
-      const dHtml = death.length ? death.map(i => mkBtn(i, 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30')).join('') : '<span class="text-[11px] text-slate-400">無</span>';
-      const eHtml = rsiExtremes.length ? rsiExtremes.map(i => mkBtn(i, i.type === 'buy' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30')).join('') : '';
+      const bHtml = buySignals.length ? buySignals.map(i => mkBtn(i, 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30')).join('') : '<span class="text-[11px] text-slate-400">目前無訊號</span>';
+      const sHtml = sellSignals.length ? sellSignals.map(i => mkBtn(i, 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30')).join('') : '<span class="text-[11px] text-slate-400">目前無訊號</span>';
 
       return `
         <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex flex-col gap-2 text-[11px]">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">🟢 黃金交叉（留意分批加碼）：</span>
-            <div class="flex items-center gap-1.5 flex-wrap">${gHtml}</div>
+            <span class="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">🟢 留意加碼（MACD 黃金交叉 ／ RSI(14) ≤ 30 超賣）：</span>
+            <div class="flex items-center gap-1.5 flex-wrap">${bHtml}</div>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-semibold text-rose-600 dark:text-rose-400 shrink-0">🔴 死亡交叉（留意逢高減碼）：</span>
-            <div class="flex items-center gap-1.5 flex-wrap">${dHtml}</div>
+            <span class="font-semibold text-rose-600 dark:text-rose-400 shrink-0">🔴 留意減碼（MACD 死亡交叉 ／ RSI(14) ≥ 70 超買）：</span>
+            <div class="flex items-center gap-1.5 flex-wrap">${sHtml}</div>
           </div>
-          ${eHtml ? `<div class="flex items-center gap-2 flex-wrap"><span class="font-semibold text-amber-500 shrink-0">⚡ RSI(14) 極端區間：</span><div class="flex items-center gap-1.5 flex-wrap">${eHtml}</div></div>` : ''}
-          <span class="text-[10px] text-slate-400">掃描範圍：4 大指數 ETF + 科技 10 巨頭（點擊標籤可直接跳轉至該標的技術線型圖；SPCX／ANT 掛牌未滿 15 根暫不列入 MACD/RSI 交叉）。</span>
+          <span class="text-[10px] text-slate-400">掃描範圍：4 大指數 ETF + 科技 10 巨頭（點擊標籤可直接跳轉至該標的技術線型圖；未滿 28 根資料的標的暫不判定 MACD 交叉）。</span>
         </div>
       `;
     }
